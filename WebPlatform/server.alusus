@@ -614,6 +614,95 @@
         Http.print(connection, content~ptr);
     }
 
+    // Route Templates
+
+    // Returns true if `uri` matches the route `template`, and writes the start/end positions of each
+    // param into `captures` (2 entries per param, in template order).
+    func matchRouteTemplate (template: CharsPtr, uri: CharsPtr, captures: ptr[array[ArchInt]]): Bool {
+        def t: ArchInt = 0;
+        def u: ArchInt = 0;
+        def k: Int = 0;
+        while 1 {
+            def tc: Char = template~cnt(t);
+            if tc == 0 return uri~cnt(u) == 0; // Both must end together.
+            if tc == '{' {
+                // Skip the param name.
+                while template~cnt(t) != '}' { ++t };
+                ++t;
+                // Length of the fixed text after the param, up to the end of the template segment.
+                def suffixLen: ArchInt = 0;
+                while template~cnt(t + suffixLen) != 0 and template~cnt(t + suffixLen) != '/' { ++suffixLen };
+                // End of the current uri segment.
+                def segEnd: ArchInt = u;
+                while uri~cnt(segEnd) != 0 and uri~cnt(segEnd) != '/' { ++segEnd };
+                if segEnd - u < suffixLen return false; // No room for the fixed text.
+                captures~cnt(2 * k) = u;
+                captures~cnt(2 * k + 1) = segEnd - suffixLen;
+                u = segEnd - suffixLen;
+                ++k;
+                continue;
+            }
+            if uri~cnt(u) != tc return false; // Fixed text must be identical.
+            ++t;
+            ++u;
+        }
+        return false;
+    }
+
+    func isRouteTemplate (uri: String): Bool {
+        return uri.find('{') != -1;
+    }
+
+    func countRouteParams (uri: String): Int {
+        def count: Int = 0;
+        def i: ArchInt;
+        for i = 0, i < uri.getLength(), ++i if uri(i) == '{' { ++count };
+        return count;
+    }
+
+    // Checks a route template at build time, so mistakes fail the build with a clear message.
+    func validateRouteTemplate (template: String) {
+        def len: ArchInt = template.getLength();
+        def i: ArchInt = 0;
+        def segmentParams: Int = 0;
+        while i < len {
+            def c: Char = template(i);
+            if c == '/' segmentParams = 0;
+            if c == '{' {
+                def end: ArchInt = template.find(i, '}');
+                if end == -1 {
+                    System.fail(1, String("Invalid beEndpoint route; missing closing bracket at the end of the param name '}': ") + template);
+                }
+                if end == i + 1 {
+                    System.fail(1, String("Invalid beEndpoint route; empty param name: ") + template);
+                }
+                def name: String = template.slice(i + 1, end - i - 1);
+                if name.find('{') != -1 {
+                    System.fail(1, String("Invalid beEndpoint route; '{' inside a param name: ") + template);
+                }
+                if String.find("/?#+.;&*=", name(0)) != 0 {
+                    // Reserved for future features, e.g. `{/name}` for optional segments.
+                    System.fail(
+                        1, String("Invalid beEndpoint route; param name starts with a reserved char: ") + template
+                    );
+                }
+                ++segmentParams;
+                if segmentParams > 1 {
+                    // One param per segment lets matchRouteTemplate find where a param ends without backtracking.
+                    System.fail(
+                        1, String("Invalid beEndpoint route; only one param is allowed per path segment: ") + template
+                    );
+                }
+                i = end + 1;
+                continue;
+            }
+            if c == '}' {
+                System.fail(1, String("Invalid beEndpoint route; close bracket for param segment '}' without  opening one'{': ") + template);
+            }
+            ++i;
+        }
+    }
+
     // Helpers
 
     func hasOption (options: ref[Array[CharsPtr]], key: CharsPtr): Bool {
