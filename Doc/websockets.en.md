@@ -35,6 +35,40 @@ class ChatSocket {
 Now you have a websocket endpoint listening at `/chat`. A new instance of `ChatSocket` is created for
 every client connection and stays alive for the lifetime of that connection.
 
+The injected `WsRoute` must be the **first field** of the class (you can name it anything). Put your
+own fields after it. Otherwise the build fails with:
+
+```
+Invalid wsRoute class ChatSocket; its first field must be `@injection def ...: WsRoute`.
+```
+
+### Route Templates
+
+A `wsRoute` URI can contain params, with the same `{name}` syntax and rules as a `beEndpoint` route
+template (see [Route Templates](be_endpoints.en.md#route-templates)):
+
+```
+@wsRoute["/rooms/{room}/chat"]
+class RoomSocket {
+    @injection def wsRoute: WsRoute;
+
+    handler (this: WsRoute).onReady() : Void set_ptr {
+        def params: Map[String, String] = getRouteParams(this.connection);
+        def room: String = params(String("room"));
+        this.sendText((String("welcome to room ") + room).buf);
+    }
+}
+```
+
+`getRouteParams` , `getRouteTemplate` and `getMatchedRoute` work in every handler, from `onConnect` to
+`onClose`, for the whole life of the connection.
+
+### Server Threads
+
+Each open WebSocket connection keeps one of the server's worker threads busy until it closes. While
+all worker threads are busy, new requests wait. If you expect many WebSocket connections open at the
+same time, raise the `num_threads` server option above that number.
+
 ### Timeouts
 
 When you start the server (`runServer`, `startServer`, `buildAndRunServer`, etc.), you can override
