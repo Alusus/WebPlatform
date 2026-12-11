@@ -86,6 +86,21 @@
             this.setRouteMatch(template, uri, captures, paramCount);
         }
 
+        // For WebSocket with a route template. it also stores the functions that create and free the object of the
+        // matched @wsRoute class.
+        handler this~init(
+            template: CharsPtr,
+            uri: CharsPtr,
+            captures: ptr[array[ArchInt]],
+            paramCount: Int,
+            createWsRouteObject: ptr[func (): ptr[WsRoute]],
+            deleteWsRouteObject: ptr[func (wsRoute: ptr[WsRoute])]
+        ) {
+            this.setRouteMatch(template, uri, captures, paramCount);
+            this.wsRouteData.createObject = createWsRouteObject;
+            this.wsRouteData.deleteObject = deleteWsRouteObject;
+        }
+
         // For WebSocket on a plain uri: no route match.
         handler this~init(
             createWsRouteObject: ptr[func (): ptr[WsRoute]],
@@ -95,7 +110,7 @@
             this.wsRouteData.deleteObject = deleteWsRouteObject;
         }
 
-        // True if the request matched a route template (a @beEndpoint uri with params).
+        // True if the request matched a route template (a @beEndpoint or @wsRoute uri with params).
         handler this.hasRouteMatch(): Bool {
             return this.routeMatch.template != 0;
         }
@@ -389,17 +404,28 @@
     }
 
     // Defines `routeCaptures` in requestCallback: the array that capture param positions into.
-    // Its size is the largest param count of all @beEndpoint route templates (2 entries per param start and end)
+    // Its size is the largest param count of all route templates, of both @beEndpoint and
+    // @wsRoute (2 entries per param start and end)
     func generateRouteCapturesDefinition (modules: ref[Array[ref[Core.Ast.Node]]]) {
         def maxParams: Int = 0;
         def j: Int;
         for j = 0, j < modules.getLength(), ++j {
-            def elements: Array[ref[Core.Ast.Node]] = findBeEndpointFunctions(modules(j));
+            def elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
+                ast { metadata == "beEndpoint" || metadata == "wsRoute" },
+                modules(j),
+                Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
+            );
             def i: Int;
             for i = 0, i < elements.getLength(), ++i {
-                def endpointParams: Array[String] = getMetadataParams(elements(i), "beEndpoint");
-                if endpointParams.getLength() < 2 continue;
-                def count: Int = countRouteParams(endpointParams(1));
+                // The uri is the 2nd param of @beEndpoint["GET", "/uri"] and the 1st of @wsRoute["/uri"].
+                def params: Array[String] = getMetadataParams(elements(i), "beEndpoint");
+                def uriIndex: Int = 1;
+                if params.getLength() == 0 {
+                    params = getMetadataParams(elements(i), "wsRoute");
+                    uriIndex = 0;
+                }
+                if params.getLength() <= uriIndex continue;
+                def count: Int = countRouteParams(params(uriIndex));
                 if count > maxParams maxParams = count;
             }
         }
@@ -436,6 +462,34 @@
                 continue;
             }
             validateWsRouteClass(classElements(i));
+            if isRouteTemplate(wsRouteParam(0)) {
+                validateRouteTemplate(wsRouteParam(0));
+                Spp.astMgr.insertAst(
+                    ast {
+                        if String.isEqual(method, "GET") && isWebSocketUpgrade(connection) &&
+                            matchRouteTemplate("{{wsRouteUri}}", uri, routeCaptures~ptr)
+                        {
+                            Http.setUserConnectionData(
+                                connection,
+                                createConnectionData(
+                                    "{{wsRouteUri}}", uri, routeCaptures~ptr, paramCount,
+                                    createWsRouteObject[webSocketClass]~ptr,
+                                    deleteWsRouteObject[webSocketClass]~ptr
+                                )
+                            );
+                            return 0;
+                        }
+                    },
+                    AstTemplateMap()
+                        .set(Srl.String("wsRouteUri"), Core.Ast.StringLiteral(wsRouteParam(0)))
+                        .set(Srl.String("webSocketClass"), constructElementFullReference(classElements(i)))
+                        .set(
+                            Srl.String("paramCount"),
+                            Core.Ast.IntegerLiteral(String() + countRouteParams(wsRouteParam(0)))
+                        )
+                );
+                continue;
+            }
             Spp.astMgr.insertAst(
                 ast {
                     if String.isEqual(method, "GET") && isWebSocketUpgrade(connection) &&
@@ -754,6 +808,20 @@
     ): ptr[ConnectionData] {
         def connData: ref[ConnectionData](allocObj[ConnectionData]);
         connData~init(template, uri, captures, paramCount);
+        return connData~ptr;
+    }
+
+    // WebSocket: an upgrade request matched a @wsRoute with a route template.
+    func createConnectionData (
+        template: CharsPtr,
+        uri: CharsPtr,
+        captures: ptr[array[ArchInt]],
+        paramCount: Int,
+        createWsRouteObject: ptr[func (): ptr[WsRoute]],
+        deleteWsRouteObject: ptr[func (wsRoute: ptr[WsRoute])]
+    ): ptr[ConnectionData] {
+        def connData: ref[ConnectionData](allocObj[ConnectionData]);
+        connData~init(template, uri, captures, paramCount, createWsRouteObject, deleteWsRouteObject);
         return connData~ptr;
     }
 
