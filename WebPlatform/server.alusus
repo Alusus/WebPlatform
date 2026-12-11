@@ -36,6 +36,65 @@
         }
     }
 
+    class RouteMatch {
+        def template: CharsPtr = 0;
+        def uri: String;
+        // this contain the positions for each param value in uri
+        // it populated when we match comming request with registered template route
+        // Param k: captures(2k) is its start and captures(2k+1) its end in `uri`.
+        def captures: Array[ArchInt];
+
+        // Returns every param of the matched template with its value. Empty if there is no route match. If a
+        // name is repeated, the last one wins.
+        handler this.getParams(): Map[String, String] {
+            def params: Map[String, String];
+            if this.template == 0 return params;
+            def k: Int = 0;
+            def t: ArchInt = 0;
+            while this.template~cnt(t) != 0 {
+                if this.template~cnt(t) == '{' {
+                    def close: ArchInt = t + 1;
+                    while this.template~cnt(close) != '}' { ++close };
+                    def start: ArchInt = this.captures(2 * k);
+                    params.set(
+                        String(this.template~cnt(t + 1)~ptr~cast[CharsPtr], close - t - 1),
+                        this.uri.slice(start, this.captures(2 * k + 1) - start)
+                    );
+                    ++k;
+                    t = close;
+                }
+                ++t;
+            }
+            return params;
+        }
+    }
+
+    class ConnectionData {
+        def routeMatch: RouteMatch;
+
+        handler this~init() {}
+
+        // For Backend endpoint with a route template.
+        handler this~init(template: CharsPtr, uri: CharsPtr, captures: ptr[array[ArchInt]], paramCount: Int) {
+            this.setRouteMatch(template, uri, captures, paramCount);
+        }
+
+        // True if the request matched a route template (a @beEndpoint uri with params).
+        handler this.hasRouteMatch(): Bool {
+            return this.routeMatch.template != 0;
+        }
+
+        handler this.setRouteMatch (
+            template: CharsPtr, uri: CharsPtr, captures: ptr[array[ArchInt]], paramCount: Int
+        ) {
+            this.routeMatch.template = template;
+            this.routeMatch.uri = uri;
+            this.routeMatch.captures.reserve(paramCount * 2);
+            def i: Int;
+            for i = 0, i < paramCount * 2, ++i this.routeMatch.captures.add(captures~cnt(i));
+        }
+    }
+
     class RequestCallbackContext {
         def mainAssetsPath: String;
         def assetRoutes: Array[StaticRoute];
@@ -265,6 +324,34 @@
                 Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, elements(i));
                 continue;
             }
+            if isRouteTemplate(endpointParams(1)) {
+                validateRouteTemplate(endpointParams(1));
+                Spp.astMgr.insertAst(
+                    ast {
+                        if String.isEqual(method, "{{endpointMethod}}") &&
+                            matchRouteTemplate("{{endpointUri}}", uri, routeCaptures~ptr)
+                        {
+                            Http.setUserConnectionData(
+                                connection,
+                                createConnectionData("{{endpointUri}}", uri, routeCaptures~ptr, paramCount)
+                            );
+                            fullref(connection);
+                            // a keep-alive connection can carry more requests.
+                            releaseConnectionData(connection);
+                            return 1;
+                        }
+                    },
+                    AstTemplateMap()
+                        .set(Srl.String("endpointMethod"), Core.Ast.StringLiteral(endpointParams(0)))
+                        .set(Srl.String("endpointUri"), Core.Ast.StringLiteral(endpointParams(1)))
+                        .set(Srl.String("fullref"), constructElementFullReference(elements(i)))
+                        .set(
+                            Srl.String("paramCount"),
+                            Core.Ast.IntegerLiteral(String() + countRouteParams(endpointParams(1)))
+                        )
+                );
+                continue;
+            }
             Spp.astMgr.insertAst(
                 ast {
                     if String.isEqual(method, "{{endpointMethod}}") && String.isEqual(uri, "{{endpointUri}}" ) {
@@ -278,6 +365,28 @@
                     .set(Srl.String("fullref"), constructElementFullReference(elements(i)))
             );
         }
+    }
+
+    // Defines `routeCaptures` in requestCallback: the array that capture param positions into.
+    // Its size is the largest param count of all @beEndpoint route templates (2 entries per param start and end)
+    func generateRouteCapturesDefinition (modules: ref[Array[ref[Core.Ast.Node]]]) {
+        def maxParams: Int = 0;
+        def j: Int;
+        for j = 0, j < modules.getLength(), ++j {
+            def elements: Array[ref[Core.Ast.Node]] = findBeEndpointFunctions(modules(j));
+            def i: Int;
+            for i = 0, i < elements.getLength(), ++i {
+                def endpointParams: Array[String] = getMetadataParams(elements(i), "beEndpoint");
+                if endpointParams.getLength() < 2 continue;
+                def count: Int = countRouteParams(endpointParams(1));
+                if count > maxParams maxParams = count;
+            }
+        }
+        if maxParams == 0 return;
+        Spp.astMgr.insertAst(
+            ast { def routeCaptures: array[ArchInt, capturesSize]; },
+            AstTemplateMap().set(Srl.String("capturesSize"), Core.Ast.IntegerLiteral(String() + maxParams * 2))
+        );
     }
 
     func generateAssetRoutesInitialization (modulesRef: ref[Core.Ast.Node]) {
@@ -524,6 +633,7 @@
             if modules.getLength() == 0 {
                 Spp.buildMgr.raiseBuildNotice("SPPA1002", 1, modulesRef~ast);
             }
+            generateRouteCapturesDefinition(modules);
             def i: Int;
             for i = 0, i < modules.getLength(), ++i {
                 generateWebSocketEndpointChecks(modules(i));
@@ -604,6 +714,28 @@
         ws.onClose();
         freeObj[ws];
     }
+    
+    // Backend endpoint with a route template.
+    func createConnectionData (
+        template: CharsPtr, uri: CharsPtr, captures: ptr[array[ArchInt]], paramCount: Int
+    ): ptr[ConnectionData] {
+        def connData: ref[ConnectionData](allocObj[ConnectionData]);
+        connData~init(template, uri, captures, paramCount);
+        return connData~ptr;
+    }
+
+    // Frees the ConnectionData attached to the connection.
+    func releaseConnectionData (connection: ptr[Http.Connection]) {
+        def connData: ptr[ConnectionData] = getConnectionData(connection);
+        if connData == 0 return;
+        Http.setUserConnectionData(connection, 0);
+        freeObj[connData~cnt];
+    }
+
+    func getConnectionData (connection: ptr[Http.Connection]): ptr[ConnectionData] {
+        def connData: ptr[ConnectionData] = Http.getUserConnectionData(connection)~cast[ptr[ConnectionData]];
+        return connData;
+    }
 
     func return404(connection: ptr[Http.Connection], uri: CharsPtr) {
         def content: array[Char, 1024];
@@ -615,6 +747,29 @@
     }
 
     // Route Templates
+
+    // Returns the match attached to the connection if the current request matched a route template, or 0
+    // otherwise (plain uris)
+    func getMatchedRoute (conn: ptr[Http.Connection]): ptr[RouteMatch] {
+        def connData: ptr[ConnectionData] = getConnectionData(conn);
+        if connData == 0 return 0;
+        if not connData~cnt.hasRouteMatch() return 0;
+        return connData~cnt.routeMatch~ptr;
+    }
+
+    // Returns the template the current request matched, e.g. "/org/{id}/users", or 0 if the request
+    // didn't match a route template endpoint.
+    func getRouteTemplate (conn: ptr[Http.Connection]): CharsPtr {
+        def routeMatch: ptr[RouteMatch] = getMatchedRoute(conn);
+        if routeMatch == 0 return 0;
+        return routeMatch~cnt.template;
+    }
+
+    func getRouteParams (conn: ptr[Http.Connection]): Map[String, String] {
+        def routeMatch: ptr[RouteMatch] = getMatchedRoute(conn);
+        if routeMatch == 0 return Map[String, String]();
+        return routeMatch~cnt.getParams();
+    }
 
     // Returns true if `uri` matches the route `template`, and writes the start/end positions of each
     // param into `captures` (2 entries per param, in template order).
