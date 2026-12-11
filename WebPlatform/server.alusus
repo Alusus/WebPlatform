@@ -69,8 +69,15 @@
         }
     }
 
+    class WsRouteData {
+        def createObject: ptr[func (): ptr[WsRoute]] = 0;
+        def wsRoute: ptr[WsRoute] = 0;
+        def deleteObject: ptr[func (wsRoute: ptr[WsRoute])] = 0;
+    }
+
     class ConnectionData {
         def routeMatch: RouteMatch;
+        def wsRouteData: WsRouteData;
 
         handler this~init() {}
 
@@ -79,9 +86,23 @@
             this.setRouteMatch(template, uri, captures, paramCount);
         }
 
+        // For WebSocket on a plain uri: no route match.
+        handler this~init(
+            createWsRouteObject: ptr[func (): ptr[WsRoute]],
+            deleteWsRouteObject: ptr[func (wsRoute: ptr[WsRoute])]
+        ) {
+            this.wsRouteData.createObject = createWsRouteObject;
+            this.wsRouteData.deleteObject = deleteWsRouteObject;
+        }
+
         // True if the request matched a route template (a @beEndpoint uri with params).
         handler this.hasRouteMatch(): Bool {
             return this.routeMatch.template != 0;
+        }
+
+        // True if this is the data of a WebSocket connection (a @wsRoute matched).
+        handler this.isWebSocket(): Bool {
+            return this.wsRouteData.createObject != 0;
         }
 
         handler this.setRouteMatch (
@@ -406,11 +427,7 @@
     }
 
     func generateWebSocketEndpointChecks (parent: ref[Core.Ast.Node]) {
-        def classElements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
-            ast { metadata == "wsRoute" },
-            parent,
-            Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
-        );
+        def classElements: Array[ref[Core.Ast.Node]] = findWsRouteClassess(parent);
         def i: Int;
         for i = 0, i < classElements.getLength(), ++i {
             def wsRouteParam: Array[String] = getMetadataParams(classElements(i), "wsRoute");
@@ -418,47 +435,48 @@
                 Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, classElements(i));
                 continue;
             }
+            validateWsRouteClass(classElements(i));
             Spp.astMgr.insertAst(
                 ast {
-                    if String.isEqual(method, "GET") && String.isEqual(uri, "{{wsRouteUri}}") {
+                    if String.isEqual(method, "GET") && isWebSocketUpgrade(connection) &&
+                        String.isEqual(uri, "{{wsRouteUri}}")
+                    {
+                        Http.setUserConnectionData(
+                            connection,
+                            createConnectionData(
+                                createWsRouteObject[webSocketClass]~ptr,
+                                deleteWsRouteObject[webSocketClass]~ptr
+                            )
+                        );
                         return 0;
                     }
                 },
                 AstTemplateMap()
                     .set(Srl.String("wsRouteUri"), Core.Ast.StringLiteral(wsRouteParam(0)))
+                    .set(Srl.String("webSocketClass"), constructElementFullReference(classElements(i)))
             );
         }
     }
 
-    function generateWebSocketRegistrations (modulesRef: ref[Core.Ast.Node]) {
-        def webSocketClasses: Array[ref[Core.Ast.Node]] =
-            findWsRouteTypes(modulesRef);
-
-        def i : Int;
-        for i = 0, i < webSocketClasses.getLength(), i++ {
-            def params : Array[String] = getMetadataParams(webSocketClasses(i) , "wsRoute");
-
-            if (params.getLength() != 1) {
-                Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, webSocketClasses(i));
-                continue;
+    function generateWebSocketRegistration (modules: ref[Array[ref[Core.Ast.Node]]]) {
+        def j: Int;
+        for j = 0, j < modules.getLength(), ++j {
+            if findWsRouteTypes(modules(j)).getLength() > 0 {
+                Spp.astMgr.insertAst(
+                    ast {
+                        Http.setWebSocketHandler(
+                            httpContext,
+                            "**",
+                            wsConnectCallback~ptr,
+                            wsReadyCallback~ptr,
+                            wsDataCallback~ptr,
+                            wsCloseCallback~ptr,
+                            null
+                        )
+                    }
+                );
+                return;
             }
-
-            Spp.astMgr.insertAst(
-                ast {
-                    Http.setWebSocketHandler(
-                        httpContext,
-                        "{{wsRouteUri}}",
-                        wsConnectCallback[webSocketClass]~ptr,
-                        wsReadyCallback[webSocketClass]~ptr,
-                        wsDataCallback[webSocketClass]~ptr,
-                        wsCloseCallback[webSocketClass]~ptr,
-                        null
-                    )
-                },
-                AstTemplateMap()
-                    .set(Srl.String("wsRouteUri"), Core.Ast.StringLiteral(params(0)))
-                    .set(Srl.String("webSocketClass"), constructElementFullReference(webSocketClasses(i)))
-            );
         }
     }
 
@@ -553,8 +571,13 @@
         };
 
         // Start the HTTP server.
+        def callbacks: Http.Callbacks;
+        Memory.set(callbacks~ptr, 0, Http.Callbacks~size);
+        callbacks.beginRequest = requestCallback[modulesRef]~ptr;
+        // Called once when a connection closes, whatever happened on it.
+        callbacks.connectionClose = connectionCloseCallback~ptr;
         def httpContext: ptr[Http.Context] = Http.startServer(
-            requestCallback[modulesRef]~ptr, requestCallbackContext.obj~ptr, options
+            callbacks~ptr, requestCallbackContext.obj~ptr, options.buf~ptr
         );
         if httpContext == 0 return 0;
 
@@ -567,8 +590,7 @@
             if modules.getLength() == 0 {
                 Spp.buildMgr.raiseBuildNotice("SPPA1002", 1, modulesRef~ast);
             }
-            def i: Int;
-            for i = 0, i < modules.getLength(), ++i generateWebSocketRegistrations(modules(i));
+            generateWebSocketRegistration(modules);
         };
 
         return session;
@@ -687,31 +709,42 @@
         return 1;
     }
 
-    func wsConnectCallback [WsRouteClass: type] (connection: ptr[Http.Connection], userData: ptr[Void]): Int {
-        def ws: ref[WsRouteClass](newObj[WsRouteClass]);
+    func wsConnectCallback (connection: ptr[Http.Connection], userData: ptr[Void]): Int {
+        def connData: ptr[ConnectionData] = getConnectionData(connection);
+        if connData == 0 or not connData~cnt.isWebSocket() return 1;
+        connData~cnt.wsRouteData.wsRoute = connData~cnt.wsRouteData.createObject();
+        def ws: ref[WsRoute](connData~cnt.wsRouteData.wsRoute~cnt);
         ws.connection = connection;
         ws.status = WsRouteStatus.CONNECTING;
-        Http.setUserConnectionData(connection, ws~ptr);
         return ws.onConnect();
     }
 
-    func wsReadyCallback [WsRouteClass: type] (connection: ptr[Http.Connection], userData: ptr[Void]): Void {
-        def ws: ref[WsRouteClass](Http.getUserConnectionData(connection)~cast[ptr[WsRouteClass]]~cnt);
+    func wsReadyCallback (connection: ptr[Http.Connection], userData: ptr[Void]): Void {
+        def ws: ref[WsRoute](getConnectionData(connection)~cnt.wsRouteData.wsRoute~cnt);
         ws.status = WsRouteStatus.OPENED;
         ws.onReady();
     }
 
-    func wsDataCallback [WsRouteClass: type] (
+    func wsDataCallback (
         connection: ptr[Http.Connection], bits: Int, data: CharsPtr, dataLen: ArchWord, userData: ptr[Void]
     ): Int {
-        def ws: ref[WsRouteClass](Http.getUserConnectionData(connection)~cast[ptr[WsRouteClass]]~cnt);
+        def ws: ref[WsRoute](getConnectionData(connection)~cnt.wsRouteData.wsRoute~cnt);
         return ws.onFrame(bits, data, dataLen);
     }
 
-    func wsCloseCallback [WsRouteClass: type] (connection: ptr[Http.Connection], userData: ptr[Void]): Void {
-        def ws: ref[WsRouteClass](Http.getUserConnectionData(connection)~cast[ptr[WsRouteClass]]~cnt);
+    func wsCloseCallback (connection: ptr[Http.Connection], userData: ptr[Void]): Void {
+        def ws: ref[WsRoute](getConnectionData(connection)~cnt.wsRouteData.wsRoute~cnt);
         ws.status = WsRouteStatus.CLOSED;
         ws.onClose();
+    }
+
+    func createWsRouteObject [WsRouteClass: type] (): ptr[WsRoute] {
+        def ws: ref[WsRouteClass](newObj[WsRouteClass]);
+        return ws~ptr~cast[ptr[WsRoute]];
+    }
+
+    func deleteWsRouteObject [WsRouteClass: type] (wsRoute: ptr[WsRoute]) {
+        def ws: ref[WsRouteClass](wsRoute~cast[ptr[WsRouteClass]]~cnt);
         freeObj[ws];
     }
     
@@ -724,17 +757,42 @@
         return connData~ptr;
     }
 
-    // Frees the ConnectionData attached to the connection.
+    // WebSocket: an upgrade request matched a @wsRoute on a plain uri.
+    func createConnectionData (
+        createWsRouteObject: ptr[func (): ptr[WsRoute]],
+        deleteWsRouteObject: ptr[func (wsRoute: ptr[WsRoute])]
+    ): ptr[ConnectionData] {
+        def connData: ref[ConnectionData](allocObj[ConnectionData]);
+        connData~init(createWsRouteObject, deleteWsRouteObject);
+        return connData~ptr;
+    }
+
+    func connectionCloseCallback (connection: ptr[Http.Connection]): Void {
+        releaseConnectionData(connection);
+    }
+
+    // Frees the ConnectionData attached to the connection, and its WebSocket object, if any.
     func releaseConnectionData (connection: ptr[Http.Connection]) {
         def connData: ptr[ConnectionData] = getConnectionData(connection);
         if connData == 0 return;
         Http.setUserConnectionData(connection, 0);
+        if connData~cnt.wsRouteData.wsRoute != 0 {
+            connData~cnt.wsRouteData.deleteObject(connData~cnt.wsRouteData.wsRoute);
+        }
         freeObj[connData~cnt];
     }
 
     func getConnectionData (connection: ptr[Http.Connection]): ptr[ConnectionData] {
         def connData: ptr[ConnectionData] = Http.getUserConnectionData(connection)~cast[ptr[ConnectionData]];
         return connData;
+    }
+
+    @expname[strcasecmp]
+    func compareIgnoringCase (first: CharsPtr, second: CharsPtr): Int;
+
+    func isWebSocketUpgrade (connection: ptr[Http.Connection]): Bool {
+        def upgrade: CharsPtr = Http.getHeader(connection, "Upgrade");
+        return upgrade != 0 and compareIgnoringCase(upgrade, "websocket") == 0;
     }
 
     func return404(connection: ptr[Http.Connection], uri: CharsPtr) {
@@ -858,6 +916,21 @@
         }
     }
 
+    func validateWsRouteClass (classElement: ref[Core.Ast.Node]) {
+        def vars: Array[ref[Core.Ast.Node]] = Spp.astMgr.getClassVars(classElement);
+        if vars.getLength() > 0 {
+            def injection: ref[Core.Ast.Node](vars(0).owner.getMetadata("injection"));
+            def isInjected: Bool = injection~ptr != 0;
+            def isWsRoute: Bool = Spp.astMgr.traceType(vars(0))~ptr == WsRoute~ast~ptr;
+            if isInjected and isWsRoute return;
+        }
+        System.fail(
+            1,
+            String("Invalid wsRoute class ") + Spp.astMgr.getDefinitionName(classElement) +
+                "; its first field must be `@injection def ...: WsRoute`."
+        );
+    }
+
     // Helpers
 
     func hasOption (options: ref[Array[CharsPtr]], key: CharsPtr): Bool {
@@ -888,6 +961,14 @@
         return Spp.astMgr.findElements(
             ast { elementType == "function" && metadata == "beEndpoint" },
             modulesRef,
+            Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
+        );
+    }
+
+    func findWsRouteClassess (parent: ref[Core.Ast.Node]): Array[ref[Core.Ast.Node]] {
+        return Spp.astMgr.findElements(
+            ast { metadata == "wsRoute" },
+            parent,
             Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
         );
     }
