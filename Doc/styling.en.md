@@ -169,7 +169,7 @@ to apply.
 As an example:
 
 ```
-func createHeader (): SrdRef[Widget] {
+func createHeader (): SRef[Widget] {
     // here we create a rectangle area to hold component widgets in it.
     return Box({}).{
         // styles used for this widget.
@@ -197,7 +197,7 @@ func createHeader (): SrdRef[Widget] {
                 margin = Length4.pt(5, 15);
             } },
         });
-    }~cast[SrdRef[Widget]];
+    }~cast[SRef[Widget]];
 }
 ```
 
@@ -463,7 +463,7 @@ This class defines the following measuring units:
 * `inherit` the inherit value from CSS.
 
 Each of these units is a function that creates an instance of type `Length` and gives it the
-value that was passed as an arg to the function. The return value is of type `SrdRef[Length]`.
+value that was passed as an arg to the function. The return value is of type `SRef[Length]`.
 For example:
 
 ```
@@ -508,7 +508,7 @@ This class defines the following measuring units:
 * `inherit` the inherit value from CSS.
 
 Each of these units is a function that creates an instance of type `Length4` and gives it the
-values that were passed as args to the function. The return value is of type `SrdRef[Length4]`.
+values that were passed as args to the function. The return value is of type `SRef[Length4]`.
 For example:
 
 ```
@@ -525,16 +525,16 @@ mentioned above:
 ```
 // Create Length4 and give it 50 points for vertical values (top and bottom)
 // and 30 pixels for horizontal values (left and right).
-SrdRef[Length4]().{ alloc()~init(Length.pt(50), Length.px(30)) }
+SRef[Length4]().{ alloc()~init(Length.pt(50), Length.px(30)) }
 ```
 
 ### Transition
 
 ```
 class Transition {
-    def duration: Float = 0;
+    var duration: Float = 0;
     def fn: String;
-    def delay: Float = 0;
+    var delay: Float = 0;
     handler this.toString(): String;
 }
 ```
@@ -544,7 +544,7 @@ A class that holds transition information.
 #### duration
 
 ```
-def duration: Float = 0;
+var duration: Float = 0;
 ```
 
 transition duration.
@@ -560,7 +560,7 @@ the name of the applied transition function.
 #### delay
 
 ```
-def delay: Float = 0;
+var delay: Float = 0;
 ```
 
 the delay in executing the transition.
@@ -646,14 +646,14 @@ a method to translate a shape, with two versions 2D and 3D.
 
 ```
 class Background {
-    handler this_type(c: ref[Color]): SrdRef[Background];
+    handler this_type(c: ref[Color]): SRef[Background];
     handler this_type(
             u: String, repX: Bool, repY: Bool,
             pos: ref[BackgroundPosition],
             s: ref[BackgroundSize]
-        ): SrdRef[Background];
-    handler this_type(degree: Int, count: Int, args: ...any): SrdRef[Background];
-    handler this_type(v : String): SrdRef[Background];
+        ): SRef[Background];
+    handler this_type(degree: Int, count: Int, args: ...any): SRef[Background];
+    handler this_type(v : String): SRef[Background];
 }
 ```
 
@@ -689,20 +689,20 @@ a method to convert the class information to a string.
 ```
 class BoxShadow {
     handler this~init();
-    handler this~init(offsetX: SrdRef[Length], offsetY: SrdRef[Length], color: Color);
+    handler this~init(offsetX: SRef[Length], offsetY: SRef[Length], color: Color);
     handler this~init(
-        offsetX: SrdRef[Length],
-        offsetY: SrdRef[Length],
-        blurRadius: SrdRef[Length],
-        spreadRadius: SrdRef[Length],
+        offsetX: SRef[Length],
+        offsetY: SRef[Length],
+        blurRadius: SRef[Length],
+        spreadRadius: SRef[Length],
         color: Color
     );
     handler this~init(
         inset: Bool,
-        offsetX: SrdRef[Length],
-        offsetY: SrdRef[Length],
-        blurRadius: SrdRef[Length],
-        spreadRadius: SrdRef[Length],
+        offsetX: SRef[Length],
+        offsetY: SRef[Length],
+        blurRadius: SRef[Length],
+        spreadRadius: SRef[Length],
         color: Color
     );
     handler this.toString(): String;
@@ -724,11 +724,11 @@ a method to convert the class information to a string.
 ```
 class TextShadow {
     handler this~init();
-    handler this~init(offsetX: SrdRef[Length], offsetY: SrdRef[Length], color: Color);
+    handler this~init(offsetX: SRef[Length], offsetY: SRef[Length], color: Color);
     handler this~init(
-        offsetX: SrdRef[Length],
-        offsetY: SrdRef[Length],
-        blurRadius: SrdRef[Length],
+        offsetX: SRef[Length],
+        offsetY: SRef[Length],
+        blurRadius: SRef[Length],
         color: Color
     );
     handler this.toString(): String;

@@ -31,7 +31,7 @@
 
         def props: Map[String, String];
         def transitions: Map[String, String];
-        def inUse: Bool = false;
+        var inUse: Bool = false;
         def onUpdated: closure();
 
         // Properties
@@ -92,15 +92,15 @@
         generateTypedStyleProp[whiteSpace, "white-space", WhiteSpace];
         generateTypedStyleProp[scalingAlgorithm, "image-rendering", ScalingAlgorithm];
 
-        def vanimation: SrdRef[Animation];
-        handler this.animation = (val: SrdRef[Animation]) {
+        var vanimation: SRef[Animation];
+        handler this.animation = (val: SRef[Animation]) {
             if !this.vanimation.isNull() and this.inUse this.vanimation.unbuild();
             this.vanimation = val;
             if !this.vanimation.isNull() and this.inUse this.vanimation.build();
             this.onPropUpdated();
             return this.vanimation;
         }
-        handler this.animation: SrdRef[Animation] {
+        handler this.animation: SRef[Animation] {
             return this.vanimation;
         }
 
@@ -124,7 +124,7 @@
         }
 
         handler this.getCssString(): String {
-            def memSize: ArchInt = 100*(this.props.getLength() + this.transitions.getLength());
+            var memSize: ArchInt = 100*(this.props.getLength() + this.transitions.getLength());
             def styleRep: StringBuilder(memSize, memSize);
             def i: Int;
             for i = 0, i < this.props.getLength(), ++i {
@@ -163,7 +163,7 @@
         func generatePropNameLiteral(prop: ref[Core.Ast.Node]) {
             use Core.Basic;
             use Core.Ast;
-            def elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
+            var elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
                 prop,
                 this_type~ast,
                 Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN

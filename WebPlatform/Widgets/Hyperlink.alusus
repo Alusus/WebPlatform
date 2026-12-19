@@ -22,7 +22,7 @@
     // Hyperlink
     class Hyperlink {
         @injection def basicWidget: BasicWidget;
-        def child: SrdRef[Widget];
+        var child: SRef[Widget];
 
         //-----------
         // Properties
@@ -42,7 +42,7 @@
             this.url = url;
         }
 
-        handler this.setChild (child: temp_ref[SrdRef[Widget]]) {
+        handler this.setChild (child: temp_ref[SRef[Widget]]) {
             if this.child.obj~ptr != 0 this.child.unbuild();
             this.child = child;
             if this.child.obj~ptr != 0 && this.id != DomHandle.NONE this.child.build(this.id, DomHandle.NONE);
@@ -84,12 +84,12 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Hyperlink] {
-            return SrdRef[Hyperlink].construct();
+        handler this_type(): SRef[Hyperlink] {
+            return SRef[Hyperlink].construct();
         }
 
-        handler this_type(url: String, child: temp_ref[SrdRef[Widget]]): SrdRef[Hyperlink] {
-            def r: SrdRef[Hyperlink];
+        handler this_type(url: String, child: temp_ref[SRef[Widget]]): SRef[Hyperlink] {
+            var r: SRef[Hyperlink];
             r.alloc()~init(url);
             r.setChild(child);
             return r;

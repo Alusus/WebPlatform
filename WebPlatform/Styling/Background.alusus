@@ -19,23 +19,23 @@
 
 @merge module WebPlatform {
     class Background {
-        def wkThis: WkRef[Background];
+        var wkThis: WRef[Background];
         handler this.toString(): String as_ptr;
 
-        handler this_type(c: ref[Color]): SrdRef[Background] {
-            return SrdRef[BackgroundColor].construct().{ this.wkThis = this; color = c; };
+        handler this_type(c: ref[Color]): SRef[Background] {
+            return SRef[BackgroundColor].construct().{ this.wkThis = this; color = c; };
         }
         
-        handler this_type(v : String): SrdRef[Background] {
-            return SrdRef[BackgroundString].construct().{ this.wkThis = this; stringValue = v; };
+        handler this_type(v : String): SRef[Background] {
+            return SRef[BackgroundString].construct().{ this.wkThis = this; stringValue = v; };
         }
 
         handler this_type(
             u: String, repX: Bool, repY: Bool,
             pos: ref[BackgroundPosition],
             s: ref[BackgroundSize]
-        ): SrdRef[Background] {
-            return SrdRef[BackgroundImage].construct().{
+        ): SRef[Background] {
+            return SRef[BackgroundImage].construct().{
                 this.wkThis = this;
                 url = u;
                 repeatX = repX;
@@ -45,8 +45,8 @@
             };
         }
 
-        handler this_type(d: Int, c: Int, args: ...any): SrdRef[Background] {
-            return SrdRef[BackgroundLinearGradient].construct().{
+        handler this_type(d: Int, c: Int, args: ...any): SRef[Background] {
+            return SRef[BackgroundLinearGradient].construct().{
                 this.wkThis = this;
                 deg = d;
                 while c >= 2 {
@@ -102,7 +102,7 @@
         def percents: Array[Int];
 
         handler (this:Background).toString(): String set_ptr {
-            def res: String = String.format("linear-gradient(%ideg", this.deg);
+            var res: String = String.format("linear-gradient(%ideg", this.deg);
             def i: Int;
             for i = 0, i < this.colors.getLength(), ++i {
                 res += String.format(",%s %i%%", this.colors(i).toString().buf, this.percents(i));

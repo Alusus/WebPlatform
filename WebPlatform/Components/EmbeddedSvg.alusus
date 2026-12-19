@@ -30,8 +30,8 @@
             }
         }
 
-        handler this_type(): SrdRef[this_type] {
-            return SrdRef[this_type]().{ alloc()~init() };
+        handler this_type(): SRef[this_type] {
+            return SRef[this_type]().{ alloc()~init() };
         }
     }
 }

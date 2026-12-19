@@ -1,5 +1,5 @@
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -7,14 +7,14 @@ class TextEntry {
     @injection def component: Component;
 
     def onNewEntry: closure (String);
-    def textInput: SrdRef[TextInput];
+    var textInput: SRef[TextInput];
 
-    handler this.width = SrdRef[Length] {
+    handler this.width = SRef[Length] {
         this.view.style.width = value;
         return value;
     }
 
-    handler this.height = SrdRef[Length] {
+    handler this.height = SRef[Length] {
         this.view.style.height = value;
         return value;
     }
@@ -40,7 +40,7 @@ class TextEntry {
                     };
                     onKeyUp.connect(closure (widget: ref[TextInput], payload: ref[String]) {
                         if payload == "Shift+Enter" {
-                            def newData: String = widget.getText().trim();
+                            var newData: String = widget.getText().trim();
                             widget.setText(String());
                             if not self.onNewEntry.isNull() self.onNewEntry(newData);
                         }
@@ -54,7 +54,7 @@ class TextEntry {
                         justify = Justify.CENTER;
                     };
                     onClick.connect(closure (widget: ref[Widget], payload: ref[Int]) {
-                        def newData: String = self.textInput.getText().trim();
+                        var newData: String = self.textInput.getText().trim();
                         self.textInput.setText(String());
                         if not self.onNewEntry.isNull() self.onNewEntry(newData);
                     });
@@ -63,15 +63,15 @@ class TextEntry {
         };
     }
 
-    handler this_type(): SrdRef[TextEntry] {
-        return SrdRef[TextEntry].construct();
+    handler this_type(): SRef[TextEntry] {
+        return SRef[TextEntry].construct();
     }
 }
 
 @uiEndpoint["/"]
 @title["WebPlatform Example - Components"]
 func main {
-    def label: SrdRef[Text];
+    var label: SRef[Text];
 
     Window.instance.style.{
         padding = Length4.pt(0);

@@ -203,7 +203,7 @@ client; `onClose` fires once the close handshake completes.
 #### closeCode and closeReason
 
 ```
-def closeCode: word[16] = 1006;
+var closeCode: word[16] = 1006;
 def closeReason: String;
 ```
 
@@ -270,24 +270,24 @@ If you'd rather get a heap-allocated, shareable reference instead of a plain val
 convenience that constructs a `WsClient` and immediately connects it:
 
 ```
-func create(url: CharsPtr, protocols: CharsPtr): SrdRef[WsClient];
-func create(url: CharsPtr): SrdRef[WsClient];
+func create(url: CharsPtr, protocols: CharsPtr): SRef[WsClient];
+func create(url: CharsPtr): SRef[WsClient];
 ```
 
 ```
-def ws: SrdRef[WsClient] = WsClient.create("ws://localhost:8060/echo");
+var ws: SRef[WsClient] = WsClient.create("ws://localhost:8060/echo");
 if ws.isNull() {
     // bad URL/protocols - the connection never started
 }
 ```
 
-`create` returns a null (`isNull() == true`) `SrdRef[WsClient]` if the connection attempt couldn't be
+`create` returns a null (`isNull() == true`) `SRef[WsClient]` if the connection attempt couldn't be
 started, so you don't end up holding a broken instance.
 
 #### connected
 
 ```
-def connected: Bool = false;
+var connected: Bool = false;
 ```
 
 `true` while the connection is open (from the open event/callback until the close event/callback
@@ -434,7 +434,7 @@ its tracking of the underlying browser object automatically. Don't call these af
 ### Lifetime
 
 Destroying a `WsClient` (it going out of scope, being reassigned, or `.release()` being called on a
-`SrdRef[WsClient]`) only stops the library from tracking the connection — it does **not** send a
+`SRef[WsClient]`) only stops the library from tracking the connection — it does **not** send a
 close frame on your behalf. Call `close()` yourself first if you want the connection to shut down
 cleanly before releasing the object.
 

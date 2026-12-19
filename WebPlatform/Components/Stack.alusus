@@ -25,9 +25,9 @@
     class Stack {
         @injection def component: Component;
         @shared def transitionUniqueCounter: Int(0);
-        def transitionUniqueSuffix: Int = ++transitionUniqueCounter;
-        def views: Array[SrdRef[Box]];
-        def transitionTimeout: ArchInt = 0;
+        var transitionUniqueSuffix: Int = ++transitionUniqueCounter;
+        var views: Array[SRef[Box]];
+        var transitionTimeout: ArchInt = 0;
         def transitionIn: Bool;
         def transitionDurations: Map[String, Int];
 
@@ -50,7 +50,7 @@
         handler this~init() {
         }
 
-        handler this~init(child: SrdRef[Widget]) {
+        handler this~init(child: SRef[Widget]) {
             this.push(child);
         }
 
@@ -60,11 +60,11 @@
             this.style(String(">") + name) = transition.topViewStyle;
         }
 
-        handler this.push(child: SrdRef[Widget]) {
+        handler this.push(child: SRef[Widget]) {
             this.push(child, String());
         }
 
-        handler this.push(child: SrdRef[Widget], transitionName: String) {
+        handler this.push(child: SRef[Widget], transitionName: String) {
             transitionName += this.transitionUniqueSuffix;
             if this.transitionTimeout != 0 {
                 cancelTimeout(this.transitionTimeout);
@@ -129,11 +129,11 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Stack] {
-            return SrdRef[Stack].construct();
+        handler this_type(): SRef[Stack] {
+            return SRef[Stack].construct();
         }
-        handler this_type(child: temp_ref[SrdRef[Widget]]): SrdRef[Stack] {
-            return SrdRef[Stack]().{ alloc()~init(child) };
+        handler this_type(child: temp_ref[SRef[Widget]]): SRef[Stack] {
+            return SRef[Stack]().{ alloc()~init(child) };
         }
     }
 
@@ -160,8 +160,8 @@
     }
 
     func createSlideStackTransition (duration: Float, vertical: Bool, exiting: Bool, reverse: Bool): StackTransition {
-        def start: SrdRef[Length];
-        def end: SrdRef[Length];
+        var start: SRef[Length];
+        var end: SRef[Length];
         if exiting {
             start = Length.pt(0);
             if reverse end = Length.percent(-100)

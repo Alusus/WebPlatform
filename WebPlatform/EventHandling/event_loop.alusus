@@ -20,17 +20,17 @@
 @merge module WebPlatform {
     function dispatchEvents {
         while 1 {
-            def jsonStr: ptr[array[Char]] = fetchNextEvent();
+            var jsonStr: ptr[array[Char]] = fetchNextEvent();
             if jsonStr == 0 break;
             def json: Json(jsonStr);
-            def index: ArchInt = findEventHandlerIndex(json("cbId"));
+            var index: ArchInt = findEventHandlerIndex(json("cbId"));
             if index != -1 {
                 if json("eventName")~cast[String] == "_abort_" {
                     eventHandlers.remove(index);
                 } else if json("recurring") {
                     eventHandlers(index).cb(json);
                 } else {
-                    def cb: closure (Json) = eventHandlers(index).cb;
+                    var cb: closure (Json) = eventHandlers(index).cb;
                     eventHandlers.remove(index);
                     cb(json);
                 }
@@ -45,7 +45,7 @@
         }
     }
 
-    function await [Rtype: type = Int] (p: SrdRef[Promise[Rtype]]): Rtype {
+    function await [Rtype: type = Int] (p: SRef[Promise[Rtype]]): Rtype {
         if p.status != Status.NEW return p.result;
         while 1 {
             waitForEvent();

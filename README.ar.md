@@ -11,14 +11,14 @@
 
 ```
 اشمل "مـحا"؛
-مـحا.اشمل_حزمة("Alusus/WebPlatform@0.11"، "مـنصة_ويب.أسس")؛
+مـحا.اشمل_حزمة("Alusus/WebPlatform@1.0"، "مـنصة_ويب.أسس")؛
 ```
 
 <div dir=ltr>
 
 ```
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 ```
 
 </div>

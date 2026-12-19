@@ -31,8 +31,8 @@
         // The handle of the DOM element backing this widget, or `DomHandle.NONE` if not built yet.
         handler this.id: ArchInt as_ptr;
         defineAbstractProperty[className, ClassName, String];
-        handler this.style: SrdRef[StyleSet] as_ptr;
-        handler this.style = SrdRef[StyleSet] as_ptr;
+        handler this.style: SRef[StyleSet] as_ptr;
+        handler this.style = SRef[StyleSet] as_ptr;
 
         //----------------
         // Abstract Events

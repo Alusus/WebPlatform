@@ -12,7 +12,7 @@
 
 ```
 صنف مـورد_صورة {
-    عرف معرف: صـحيح_متكيف = 0؛
+    متغير معرف: صـحيح_متكيف = 0؛
     عملية هذا.حمل(مسار: مؤشر[مصفوفة[مـحرف]]): سـندنا[مـؤجلة[صـحيح]]؛
     عملية هذا.هيئ_من_مرسم(مرسم: سند[مـورد_مرسم]): سـندنا[مـؤجلة[صـحيح]]؛
     عملية هذا.هات_الأبعاد(): أبـعاد؛
@@ -23,9 +23,9 @@
 
 ```
 class ImageResource {
-    def id: ArchInt = 0;
-    handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]];
-    handler this.initFromCanvas(canvas: ref[CanvasResource]): SrdRef[Promise[Int]];
+    var id: ArchInt = 0;
+    handler this.load(u: ptr[array[Char]]): SRef[Promise[Int]];
+    handler this.initFromCanvas(canvas: ref[CanvasResource]): SRef[Promise[Int]];
     handler this.getDimensions(): Dimensions;
 }
 ```
@@ -37,13 +37,13 @@ class ImageResource {
 #### معرف (id)
 
 ```
-عرف معرف: صـحيح_متكيف = 0؛
+متغير معرف: صـحيح_متكيف = 0؛
 ```
 
 <div dir=ltr>
 
 ```
-def id: ArchInt = 0;
+var id: ArchInt = 0;
 ```
 
 </div>
@@ -59,7 +59,7 @@ def id: ArchInt = 0;
 <div dir=ltr>
 
 ```
-handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]];
+handler this.load(u: ptr[array[Char]]): SRef[Promise[Int]];
 ```
 
 </div>
@@ -75,7 +75,7 @@ handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]];
 <div dir=ltr>
 
 ```
-handler this.initFromCanvas(canvas: ref[CanvasResource]): SrdRef[Promise[Int]];
+handler this.initFromCanvas(canvas: ref[CanvasResource]): SRef[Promise[Int]];
 ```
 
 </div>
@@ -102,7 +102,7 @@ handler this.getDimensions(): Dimensions;
 
 ```
 صنف مـورد_مرسم {
-    عرف معرف: صـحيح_متكيف = 0؛
+    متغير معرف: صـحيح_متكيف = 0؛
     عملية هذا.هيئ(عرض: صـحيح، ارتفاع: صـحيح)؛
     عملية هذا.غير_الأبعاد(عرض: صـحيح، ارتفاع: صـحيح)؛
 }
@@ -112,7 +112,7 @@ handler this.getDimensions(): Dimensions;
 
 ```
 class CanvasResource {
-    def id: ArchInt = 0;
+    var id: ArchInt = 0;
     handler this.init(w: Int, h: Int);
     handler this.resize(w: Int, h: Int);
 }
@@ -127,13 +127,13 @@ class CanvasResource {
 #### معرف (id)
 
 ```
-عرف معرف: صـحيح_متكيف = 0؛
+متغير معرف: صـحيح_متكيف = 0؛
 ```
 
 <div dir=ltr>
 
 ```
-def id: ArchInt = 0;
+var id: ArchInt = 0;
 ```
 
 </div>
@@ -176,7 +176,7 @@ handler this.resize(w: Int, h: Int);
 
 ```
 صنف مـورد_صوت {
-    عرف معرف: صـحيح_متكيف = 0؛
+    متغير معرف: صـحيح_متكيف = 0؛
     عملية هذا.حمل(مسار: مؤشر[مصفوفة[مـحرف]]): سـندنا[مـؤجلة[صـحيح]]؛
     عملية هذا.شغل(تكرار: ثـنائي)؛
     عملية هذا.شغل(تكرار: ثـنائي، أوقف_السابق: ثـنائي)؛
@@ -193,8 +193,8 @@ handler this.resize(w: Int, h: Int);
 
 ```
 class AudioResource {
-    def id: ArchInt = 0;
-    handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]];
+    var id: ArchInt = 0;
+    handler this.load(u: ptr[array[Char]]): SRef[Promise[Int]];
     handler this.play(loop: Bool);
     handler this.play(loop: Bool, stopPrevious: Bool);
     handler this.stop();
@@ -213,13 +213,13 @@ class AudioResource {
 #### معرف (id)
 
 ```
-عرف معرف: صـحيح_متكيف = 0؛
+متغير معرف: صـحيح_متكيف = 0؛
 ```
 
 <div dir=ltr>
 
 ```
-def id: ArchInt = 0;
+var id: ArchInt = 0;
 ```
 
 </div>
@@ -235,7 +235,7 @@ def id: ArchInt = 0;
 <div dir=ltr>
 
 ```
-handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]];
+handler this.load(u: ptr[array[Char]]): SRef[Promise[Int]];
 ```
 
 </div>

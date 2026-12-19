@@ -16,283 +16,282 @@
  */
 
 اشمل "WebPlatform.alusus"؛
-اشمل "مـتم/تـطبيق"؛
+اشمل "مـتم/مـعجم"؛
 اشمل "مـتم/نـص"؛
-اشمل "الـقلب/أسـاسيات"؛
-اشمل "الـقلب/شـبم"؛
-اشمل "نـبم"؛
+اشمل "المترجم"؛
 
-عرف مـنصة_ويب: لقب WebPlatform؛
+ترجمة ar مـنصة_ويب: WebPlatform؛
 @دمج وحدة مـنصة_ويب {
-    عرف مسار_منصة_ويب: لقب webPlatformPath؛
-    عرف هات_اعتماديات_البناء: لقب getBuildDependencies؛
+    ترجمة ar مسار_منصة_ويب: webPlatformPath؛
+    ترجمة ar هات_اعتماديات_البناء: getBuildDependencies؛
 
     // معالجات المبدلات.
-    عرف منفذ_مرئي: لقب uiEndpoint؛
-    عرف عنوان: لقب title؛
-    عرف أيقونة: لقب icon؛
-    عرف تطبيق_ويب: لقب webApp؛
-    عرف خزن_مسبق: لقب preCache؛
-    عرف خزن_تفاعلي: لقب dynCache؛
-    عرف منفذ_بياني: لقب beEndpoint؛
-    عرف مسار_مقبس: لقب wsRoute؛
-    عرف مسار_موارد: لقب assetsRoute؛
+    ترجمة ar منفذ_مرئي: uiEndpoint؛
+    ترجمة ar عنوان: title؛
+    ترجمة ar أيقونة: icon؛
+    ترجمة ar تطبيق_ويب: webApp؛
+    ترجمة ar خزن_مسبق: preCache؛
+    ترجمة ar خزن_تفاعلي: dynCache؛
+    ترجمة ar منفذ_بياني: beEndpoint؛
+    ترجمة ar مسار_مقبس: wsRoute؛
+    ترجمة ar مسار_موارد: assetsRoute؛
 
-    عرف مـقبض_دوم: {
-        عرف _لاشيء_: لقب DomHandle.NONE؛
-        عرف _النافذة_: لقب DomHandle.WINDOW؛
-        عرف _الوثيقة_: لقب DomHandle.DOCUMENT؛
-        عرف _الجسم_: لقب DomHandle.BODY؛
-        عرف _الرأس_: لقب DomHandle.HEAD؛
-        عرف _النافذة_الأم_: لقب DomHandle.PARENT_WINDOW؛
+    ترجمة ar مـقبض_دوم: DomHandle؛
+    @دمج عرف DomHandle: {
+        ترجمة ar _لاشيء_: NONE؛
+        ترجمة ar _النافذة_: WINDOW؛
+        ترجمة ar _الوثيقة_: DOCUMENT؛
+        ترجمة ar _الجسم_: BODY؛
+        ترجمة ar _الرأس_: HEAD؛
+        ترجمة ar _النافذة_الأم_: PARENT_WINDOW؛
     }
 
-    عرف أنشئ_عنصر: لقب createElement؛
-    عرف احذف_عنصرا: لقب deleteElement؛
-    عرف حدد_ميزة_عنصر: لقب setElementAttribute؛
-    عرف هات_ميزة_عنصر: لقب getElementAttribute؛
-    عرف أزل_ميزة_عنصر: لقب removeElementAttribute؛
-    عرف حدد_متن_طراز: لقب setStyleRule؛
+    ترجمة ar أنشئ_عنصر: createElement؛
+    ترجمة ar احذف_عنصرا: deleteElement؛
+    ترجمة ar حدد_ميزة_عنصر: setElementAttribute؛
+    ترجمة ar هات_ميزة_عنصر: getElementAttribute؛
+    ترجمة ar أزل_ميزة_عنصر: removeElementAttribute؛
+    ترجمة ar حدد_متن_طراز: setStyleRule؛
 
-    عرف نفذ_حلقة_معالجة_الأحداث: لقب runEventLoop؛
-    عرف عالج_الأحداث: لقب dispatchEvents؛
-    عرف انتظر_حدثا: لقب waitForEvent؛
-    عرف انتظر: لقب await؛
-    عرف ابدأ_الخادم: لقب startServer؛
-    عرف أوقف_الخادم: لقب stopServer؛
-    عرف شغل_الخادم: لقب runServer؛
-    عرف ابن_وابدأ_الخادم: لقب buildAndStartServer؛
-    عرف ابن_وشغل_الخادم: لقب buildAndRunServer؛
-    عرف هات_مسارات_الموارد_لوحدات: لقب getAssetsRoutesFromModules؛
-    عرف ابن_المنافذ_المرئية: لقب buildUiEndpoints؛
-    عرف ابدأ_المؤقت_المتكرر: لقب startTimer؛
-    عرف أوقف_المؤقت_المتكرر: لقب stopTimer؛
-    عرف ابدأ_المؤقت: لقب setTimeout؛
-    عرف ألغ_المؤقت: لقب cancelTimeout؛
-    عرف أرسل_نداء: لقب sendRequest؛
-    عرف ألغ_نداء: لقب cancelRequest؛
-    عرف حمل_خط: لقب loadFont؛
-    عرف حمل_بريمج_جافاسكريبت: لقب loadJsScript؛
-    عرف استدع_دالة_جافاسكريبت: لقب callCustomJsFn؛
-    عرف استدع_دالة_جافاسكريبت_لامتزامنة: لقب callCustomAsyncJsFn؛
-    عرف هات_لغات_المستخدم: لقب getUserLanguages؛
-    عرف هات_اللغة_المفضلة: لقب getPreferredLanguage؛
-    عرف هل_يفضل_نمط_الألوان_الداكن: لقب isDarkColorSchemePreferred؛
+    ترجمة ar نفذ_حلقة_معالجة_الأحداث: runEventLoop؛
+    ترجمة ar عالج_الأحداث: dispatchEvents؛
+    ترجمة ar انتظر_حدثا: waitForEvent؛
+    ترجمة ar انتظر: await؛
+    ترجمة ar ابدأ_الخادم: startServer؛
+    ترجمة ar أوقف_الخادم: stopServer؛
+    ترجمة ar شغل_الخادم: runServer؛
+    ترجمة ar ابن_وابدأ_الخادم: buildAndStartServer؛
+    ترجمة ar ابن_وشغل_الخادم: buildAndRunServer؛
+    ترجمة ar هات_مسارات_الموارد_لوحدات: getAssetsRoutesFromModules؛
+    ترجمة ar ابن_المنافذ_المرئية: buildUiEndpoints؛
+    ترجمة ar ابدأ_المؤقت_المتكرر: startTimer؛
+    ترجمة ar أوقف_المؤقت_المتكرر: stopTimer؛
+    ترجمة ar ابدأ_المؤقت: setTimeout؛
+    ترجمة ar ألغ_المؤقت: cancelTimeout؛
+    ترجمة ar أرسل_نداء: sendRequest؛
+    ترجمة ar ألغ_نداء: cancelRequest؛
+    ترجمة ar حمل_خط: loadFont؛
+    ترجمة ar حمل_بريمج_جافاسكريبت: loadJsScript؛
+    ترجمة ar استدع_دالة_جافاسكريبت: callCustomJsFn؛
+    ترجمة ar استدع_دالة_جافاسكريبت_لامتزامنة: callCustomAsyncJsFn؛
+    ترجمة ar هات_لغات_المستخدم: getUserLanguages؛
+    ترجمة ar هات_اللغة_المفضلة: getPreferredLanguage؛
+    ترجمة ar هل_يفضل_نمط_الألوان_الداكن: isDarkColorSchemePreferred؛
 
-    عرف أيوجد_تحديث_للتطبيق: لقب isAppUpdateAvailable؛
-    عرف حدث_التطبيق: لقب updateApp؛
-    عرف هات_نمط_عرض_التطبيق: لقب getAppDisplayMode؛
-    عرف أتوجد_واجهة_تنصيب_للتطبيق: لقب isAppInstallPromptAvailable؛
-    عرف اعرض_واجهة_تنصيب_التطبيق: لقب showAppInstallPrompt؛
+    ترجمة ar أيوجد_تحديث_للتطبيق: isAppUpdateAvailable؛
+    ترجمة ar حدث_التطبيق: updateApp؛
+    ترجمة ar هات_نمط_عرض_التطبيق: getAppDisplayMode؛
+    ترجمة ar أتوجد_واجهة_تنصيب_للتطبيق: isAppInstallPromptAvailable؛
+    ترجمة ar اعرض_واجهة_تنصيب_التطبيق: showAppInstallPrompt؛
 
-    عرف هات_الختم_الزمني: لقب getTimestamp؛
-    عرف هات_التاريخ: لقب getDate؛
-    عرف اقرأ_التاريخ: لقب parseDate؛
-    عرف ألغ_احتكار_المؤشر: لقب exitPointerLock؛
-    عرف ألغ_ملء_الشاشة: لقب exitFullScreen؛
-    عرف التمس_يقظة_الشاشة: لقب requestWakeLock؛
-    عرف ألغ_يقظة_الشاشة: لقب exitWakeLock؛
+    ترجمة ar هات_الختم_الزمني: getTimestamp؛
+    ترجمة ar هات_التاريخ: getDate؛
+    ترجمة ar اقرأ_التاريخ: parseDate؛
+    ترجمة ar ألغ_احتكار_المؤشر: exitPointerLock؛
+    ترجمة ar ألغ_ملء_الشاشة: exitFullScreen؛
+    ترجمة ar التمس_يقظة_الشاشة: requestWakeLock؛
+    ترجمة ar ألغ_يقظة_الشاشة: exitWakeLock؛
 
-    عرف هات_عدد_المقابض: لقب getGamepadsCount؛
-    عرف هات_رمز_المقبض: لقب getGamepadId؛
-    عرف هات_عدد_محاور_المقبض: لقب getGamepadAxesCount؛
-    عرف هات_عدد_أزرار_المقبض: لقب getGamepadButtonsCount؛
-    عرف هات_قيمة_محور_المقبض: لقب getGamepadAxis؛
-    عرف هات_قيمة_زر_المقبض: لقب getGamepadButton؛
+    ترجمة ar هات_عدد_المقابض: getGamepadsCount؛
+    ترجمة ar هات_رمز_المقبض: getGamepadId؛
+    ترجمة ar هات_عدد_محاور_المقبض: getGamepadAxesCount؛
+    ترجمة ar هات_عدد_أزرار_المقبض: getGamepadButtonsCount؛
+    ترجمة ar هات_قيمة_محور_المقبض: getGamepadAxis؛
+    ترجمة ar هات_قيمة_زر_المقبض: getGamepadButton؛
 
-    عرف أعد_التوجيه: لقب httpRedirect؛
-    عرف اكتب_في_الطرفية: لقب logToConsole؛
-    عرف أظهر_نافذة_إشعار: لقب showAlertDialog؛
-    عرف أظهر_نافذة_تأكيد: لقب showConfirmDialog؛
-    عرف طابق_نمطا: لقب matchRegex؛
+    ترجمة ar أعد_التوجيه: httpRedirect؛
+    ترجمة ar اكتب_في_الطرفية: logToConsole؛
+    ترجمة ar أظهر_نافذة_إشعار: showAlertDialog؛
+    ترجمة ar أظهر_نافذة_تأكيد: showConfirmDialog؛
+    ترجمة ar طابق_نمطا: matchRegex؛
 
-    عرف علق_سياق_الصوت: لقب suspendAudioContext؛
-    عرف استأنف_سياق_الصوت: لقب resumeAudioContext؛
+    ترجمة ar علق_سياق_الصوت: suspendAudioContext؛
+    ترجمة ar استأنف_سياق_الصوت: resumeAudioContext؛
 
-    عرف جـلسة_خادم: لقب ServerSession؛
+    ترجمة ar جـلسة_خادم: ServerSession؛
     @دمج صنف جـلسة_خادم {
-        عرف سياق_بننف: لقب httpContext؛
+        ترجمة ar سياق_بننف: httpContext؛
     }
 
-    عرف مـسار_سواكن: لقب StaticRoute؛
+    ترجمة ar مـسار_سواكن: StaticRoute؛
     @دمج صنف مـسار_سواكن {
-        عرف مسار_الخادم: لقب uri؛
-        عرف مسار_المصدر: لقب srcPath؛
-        عرف مسار_البناء: لقب buildPath؛
+        ترجمة ar مسار_الخادم: uri؛
+        ترجمة ar مسار_المصدر: srcPath؛
+        ترجمة ar مسار_البناء: buildPath؛
     }
 
-    عرف حـالة_مسار_مقبس_ويب: لقب WsRouteStatus؛
+    ترجمة ar حـالة_مسار_مقبس_ويب: WsRouteStatus؛
     @دمج صنف حـالة_مسار_مقبس_ويب {
-        عرف _قيد_الاتصال_: لقب CONNECTING؛
-        عرف _مفتوح_: لقب OPENED؛
-        عرف _قيد_الإغلاق_: لقب CLOSING؛
-        عرف _مغلق_: لقب CLOSED؛
+        ترجمة ar _قيد_الاتصال_: CONNECTING؛
+        ترجمة ar _مفتوح_: OPENED؛
+        ترجمة ar _قيد_الإغلاق_: CLOSING؛
+        ترجمة ar _مغلق_: CLOSED؛
     }
 
-    عرف مـسار_مقبس_ويب: لقب WsRoute؛
+    ترجمة ar مـسار_مقبس_ويب: WsRoute؛
     @دمج صنف مـسار_مقبس_ويب {
-        عرف الاتصال: لقب connection؛
-        عرف الحالة: لقب status؛
-        عرف رمز_الإغلاق: لقب closeCode؛
-        عرف سبب_الإغلاق: لقب closeReason؛
-        عرف الحجم_الأقصى_للرسالة: لقب maxMessageSize؛
-        عرف هات_الحالة: لقب getStatus؛
-        عرف حدد_الحجم_الأقصى_للرسالة: لقب setMaxMessageSize؛
-        عرف هات_الحجم_الأقصى_للرسالة: لقب getMaxMessageSize؛
-        عرف حدد_حجم_نمو_صوان_التجميع: لقب setFragmentBufferGrowSize؛
-        عرف أرسل_نصا: لقب sendText؛
-        عرف أرسل_ثنائيا: لقب sendBinary؛
-        عرف أغلق: لقب close؛
-        عرف عند_الاتصال: لقب onConnect؛
-        عرف عند_الجهوزية: لقب onReady؛
-        عرف عند_استلام_بيانات: لقب onData؛
-        عرف عند_الإغلاق: لقب onClose؛
+        ترجمة ar الاتصال: connection؛
+        ترجمة ar الحالة: status؛
+        ترجمة ar رمز_الإغلاق: closeCode؛
+        ترجمة ar سبب_الإغلاق: closeReason؛
+        ترجمة ar الحجم_الأقصى_للرسالة: maxMessageSize؛
+        ترجمة ar هات_الحالة: getStatus؛
+        ترجمة ar حدد_الحجم_الأقصى_للرسالة: setMaxMessageSize؛
+        ترجمة ar هات_الحجم_الأقصى_للرسالة: getMaxMessageSize؛
+        ترجمة ar حدد_حجم_نمو_صوان_التجميع: setFragmentBufferGrowSize؛
+        ترجمة ar أرسل_نصا: sendText؛
+        ترجمة ar أرسل_ثنائيا: sendBinary؛
+        ترجمة ar أغلق: close؛
+        ترجمة ar عند_الاتصال: onConnect؛
+        ترجمة ar عند_الجهوزية: onReady؛
+        ترجمة ar عند_استلام_بيانات: onData؛
+        ترجمة ar عند_الإغلاق: onClose؛
     }
 
-    عرف عـميل_مقبس_ويب: لقب WsClient؛
+    ترجمة ar عـميل_مقبس_ويب: WsClient؛
     @دمج صنف عـميل_مقبس_ويب {
-        عرف أنشئ: لقب create؛
-        عرف اتصل: لقب connect؛
-        عرف متصل: لقب connected؛
-        عرف منادى_الفتح: لقب openCallback؛
-        عرف منادى_الرسالة: لقب messageCallback؛
-        عرف منادى_الخطأ: لقب errorCallback؛
-        عرف منادى_الإغلاق: لقب closeCallback؛
-        عرف عند_الفتح: لقب onOpen؛
-        عرف عند_استلام_رسالة: لقب onMessage؛
-        عرف عند_الخطأ: لقب onError؛
-        عرف عند_الإغلاق: لقب onClose؛
-        عرف أرسل_نصا: لقب sendText؛
-        عرف أرسل_ثنائيا: لقب sendBinary؛
-        عرف أغلق: لقب close؛
-        عرف هات_الحالة: لقب getState؛
-        عرف هات_الرابط: لقب getUrl؛
-        عرف هات_البروتوكول: لقب getProtocol؛
-        عرف هات_الامتدادات: لقب getExtensions؛
-        عرف هات_الكمية_المخزنة: لقب getBufferedAmount؛
+        ترجمة ar أنشئ: create؛
+        ترجمة ar اتصل: connect؛
+        ترجمة ar متصل: connected؛
+        ترجمة ar منادى_الفتح: openCallback؛
+        ترجمة ar منادى_الرسالة: messageCallback؛
+        ترجمة ar منادى_الخطأ: errorCallback؛
+        ترجمة ar منادى_الإغلاق: closeCallback؛
+        ترجمة ar عند_الفتح: onOpen؛
+        ترجمة ar عند_استلام_رسالة: onMessage؛
+        ترجمة ar عند_الخطأ: onError؛
+        ترجمة ar عند_الإغلاق: onClose؛
+        ترجمة ar أرسل_نصا: sendText؛
+        ترجمة ar أرسل_ثنائيا: sendBinary؛
+        ترجمة ar أغلق: close؛
+        ترجمة ar هات_الحالة: getState؛
+        ترجمة ar هات_الرابط: getUrl؛
+        ترجمة ar هات_البروتوكول: getProtocol؛
+        ترجمة ar هات_الامتدادات: getExtensions؛
+        ترجمة ar هات_الكمية_المخزنة: getBufferedAmount؛
     }
 
-    عرف بـيانات_رسالة_مقبس: لقب WsMessageInfo؛
+    ترجمة ar بـيانات_رسالة_مقبس: WsMessageInfo؛
     @دمج صنف بـيانات_رسالة_مقبس {
-        عرف أهو_رقمي: لقب isBinary؛
-        عرف البيانات_الرقمية: لقب binaryData؛
-        عرف طول_البيانات_الرقمية: لقب binaryDataLength؛
-        عرف البيانات_النصية: لقب strData؛
+        ترجمة ar أهو_رقمي: isBinary؛
+        ترجمة ar البيانات_الرقمية: binaryData؛
+        ترجمة ar طول_البيانات_الرقمية: binaryDataLength؛
+        ترجمة ar البيانات_النصية: strData؛
     }
 
-    عرف بـيانات_إغلاق_مقبس: لقب WsCloseInfo؛
+    ترجمة ar بـيانات_إغلاق_مقبس: WsCloseInfo؛
     @دمج صنف بـيانات_إغلاق_مقبس {
-        عرف الرمز: لقب code؛
-        عرف السبب: لقب reason؛
-        عرف إغلاق_مقصود: لقب wasClean؛
+        ترجمة ar الرمز: code؛
+        ترجمة ar السبب: reason؛
+        ترجمة ar إغلاق_مقصود: wasClean؛
     }
 
-    عرف حـمولة_تحريك_المؤشر: لقب MouseMovePayload؛
+    ترجمة ar حـمولة_تحريك_المؤشر: MouseMovePayload؛
     @دمج صنف حـمولة_تحريك_المؤشر {
-        عرف موقع_س: لقب posX؛
-        عرف موقع_ص: لقب posY؛
-        عرف إزاحة_س: لقب deltaX؛
-        عرف إزاحة_ص: لقب deltaY؛
+        ترجمة ar موقع_س: posX؛
+        ترجمة ar موقع_ص: posY؛
+        ترجمة ar إزاحة_س: deltaX؛
+        ترجمة ar إزاحة_ص: deltaY؛
     }
 
-    عرف حـمولة_زر_المؤشر: لقب MouseButtonPayload؛
+    ترجمة ar حـمولة_زر_المؤشر: MouseButtonPayload؛
     @دمج صنف حـمولة_زر_المؤشر {
-        عرف الزر: لقب button؛
-        عرف موقع_س: لقب posX؛
-        عرف موقع_ص: لقب posY؛
+        ترجمة ar الزر: button؛
+        ترجمة ar موقع_س: posX؛
+        ترجمة ar موقع_ص: posY؛
     }
 
-    عرف حـمولة_لمس: لقب TouchPayload؛
+    ترجمة ar حـمولة_لمس: TouchPayload؛
     @دمج صنف حـمولة_لمس {
-        عرف المعرف: لقب identifier؛
-        عرف شاشة_س: لقب screenX؛
-        عرف شاشة_ص: لقب screenY؛
-        عرف مشهد_س: لقب clientX؛
-        عرف مشهد_ص: لقب clientY؛
-        عرف وثيقة_س: لقب pageX؛
-        عرف وثيقة_ص: لقب pageY؛
-        عرف نق_س: لقب radiusX؛
-        عرف نق_ص: لقب radiusY؛
-        عرف الزاوية: لقب rotationAngle؛
-        عرف القوة: لقب force؛
-        عرف مغيرة: لقب changed؛
+        ترجمة ar المعرف: identifier؛
+        ترجمة ar شاشة_س: screenX؛
+        ترجمة ar شاشة_ص: screenY؛
+        ترجمة ar مشهد_س: clientX؛
+        ترجمة ar مشهد_ص: clientY؛
+        ترجمة ar وثيقة_س: pageX؛
+        ترجمة ar وثيقة_ص: pageY؛
+        ترجمة ar نق_س: radiusX؛
+        ترجمة ar نق_ص: radiusY؛
+        ترجمة ar الزاوية: rotationAngle؛
+        ترجمة ar القوة: force؛
+        ترجمة ar مغيرة: changed؛
     }
 
     ماكرو عرب_خصلة[اسم، لاحقة_اسم، اسم_إنجليزي، name] {
-        عرف اسم: لقب اسم_إنجليزي؛
-        عرف هات__لاحقة_اسم__: لقب get__name__؛
-        عرف حدد__لاحقة_اسم__: لقب set__name__؛
+        ترجمة ar اسم: اسم_إنجليزي؛
+        ترجمة ar هات__لاحقة_اسم__: get__name__؛
+        ترجمة ar حدد__لاحقة_اسم__: set__name__؛
     }
 
-    عرف إشـارة: لقب Signal؛
+    ترجمة ar إشـارة: Signal؛
     @دمج صنف إشـارة {
-        عرف اربط: لقب connect؛
-        عرف افصل: لقب disconnect؛
-        عرف هات_عدد_الروابط: لقب getConnectionCount؛
-        عرف أرسل: لقب emit؛
-        عرف عند_تغير_الارتباطات: لقب onConnectionsChanged؛
+        ترجمة ar اربط: connect؛
+        ترجمة ar افصل: disconnect؛
+        ترجمة ar هات_عدد_الروابط: getConnectionCount؛
+        ترجمة ar أرسل: emit؛
+        ترجمة ar عند_تغير_الارتباطات: onConnectionsChanged؛
     }
 
-    عرف إشـارة_حدث_دوم: لقب DomEventSignal؛
+    ترجمة ar إشـارة_حدث_دوم: DomEventSignal؛
     @دمج صنف إشـارة_حدث_دوم {
-        عرف المبدئي_مكبوح: لقب defaultPrevented؛
+        ترجمة ar المبدئي_مكبوح: defaultPrevented؛
     }
 
-    عرف تـعبير_نمطي: لقب RegExp؛
+    ترجمة ar تـعبير_نمطي: RegExp؛
     @دمج صنف تـعبير_نمطي {
-        عرف هيئ: لقب initialize؛
-        عرف حرر: لقب release؛
-        عرف طابق: لقب match؛
+        ترجمة ar هيئ: initialize؛
+        ترجمة ar حرر: release؛
+        ترجمة ar طابق: match؛
     }
 
-    عرف نـداء_آمن: لقب SafeRequest؛
+    ترجمة ar نـداء_آمن: SafeRequest؛
     @دمج صنف نـداء_آمن {
-        عرف أرسل: لقب send؛
-        عرف ألغ: لقب cancel؛
-        عرف قيد_الإرسال: لقب inProgress؛
+        ترجمة ar أرسل: send؛
+        ترجمة ar ألغ: cancel؛
+        ترجمة ar قيد_الإرسال: inProgress؛
     }
 
-    عرف مـؤقت_متكرر_آمن: لقب SafeTimer؛
+    ترجمة ar مـؤقت_متكرر_آمن: SafeTimer؛
     @دمج صنف مـؤقت_متكرر_آمن {
-        عرف ابدأ: لقب start؛
-        عرف أوقف: لقب stop؛
+        ترجمة ar ابدأ: start؛
+        ترجمة ar أوقف: stop؛
     }
 
-    عرف مـؤقت_آمن: لقب SafeTimeout؛
+    ترجمة ar مـؤقت_آمن: SafeTimeout؛
     @دمج صنف مـؤقت_آمن {
-        عرف ابدأ: لقب set؛
-        عرف ألغ: لقب cancel؛
+        ترجمة ar ابدأ: set؛
+        ترجمة ar ألغ: cancel؛
     }
 
     //==========================================================================
     // الطراز
 
-    عرف طـراز: لقب Style؛
+    ترجمة ar طـراز: Style؛
     @دمج صنف طـراز {
-        عرف حدد_خامة: لقب setRaw؛
-        عرف أزل: لقب remove؛
-        عرف طراز_الإطار: لقب borderStyle؛
-        عرف طراز_الآوتلاين: لقب outlineStyle؛
-        عرف الطوفان: لقب floating؛
-        عرف الموقع: لقب position؛
-        عرف النسق: لقب layout؛
-        عرف لف_المرونة: لقب flexWrap؛
-        عرف ملء_السطر: لقب justify؛
-        عرف المحاذاة: لقب align؛
-        عرف محاذاة_النص: لقب textAlign؛
-        عرف زخرفة_النص: لقب textDecoration؛
-        عرف طراز_زخرفة_النص: لقب textDecorationStyle؛
-        عرف الاتجاه: لقب direction؛
-        عرف فئة_الخط: لقب fontFamily؛
-        عرف الفيض_س: لقب overflowX؛
-        عرف الفيض_ص: لقب overflowY؛
-        عرف الفيض: لقب overflow؛
-        عرف فيض_الكتابة: لقب textOverflow؛
-        عرف الإظهار: لقب display؛
-        عرف المؤشر: لقب cursor؛
-        عرف التحريك: لقب animation؛
-        عرف تقطيع_الكلمات: لقب wordBreak؛
-        عرف محرف_المسافة: لقب whiteSpace؛
+        ترجمة ar حدد_خامة: setRaw؛
+        ترجمة ar أزل: remove؛
+        ترجمة ar طراز_الإطار: borderStyle؛
+        ترجمة ar طراز_الآوتلاين: outlineStyle؛
+        ترجمة ar الطوفان: floating؛
+        ترجمة ar الموقع: position؛
+        ترجمة ar النسق: layout؛
+        ترجمة ar لف_المرونة: flexWrap؛
+        ترجمة ar ملء_السطر: justify؛
+        ترجمة ar المحاذاة: align؛
+        ترجمة ar محاذاة_النص: textAlign؛
+        ترجمة ar زخرفة_النص: textDecoration؛
+        ترجمة ar طراز_زخرفة_النص: textDecorationStyle؛
+        ترجمة ar الاتجاه: direction؛
+        ترجمة ar فئة_الخط: fontFamily؛
+        ترجمة ar الفيض_س: overflowX؛
+        ترجمة ar الفيض_ص: overflowY؛
+        ترجمة ar الفيض: overflow؛
+        ترجمة ar فيض_الكتابة: textOverflow؛
+        ترجمة ar الإظهار: display؛
+        ترجمة ar المؤشر: cursor؛
+        ترجمة ar التحريك: animation؛
+        ترجمة ar تقطيع_الكلمات: wordBreak؛
+        ترجمة ar محرف_المسافة: whiteSpace؛
         تمهيد {
             استخدم الـقلب.أسـاسيات؛
             استخدم الـقلب؛
@@ -335,15 +334,15 @@
             عرف حاوية: حـاوية[تعريفات، شـبم.عـقدة]؛
             عرف ع: طـبيعي؛
             لكل ع = 0، ع < حاوية.هات_عدد_العناصر()، ++ع {
-                عرف تعريف: حـاوية_تطبيقية[حاوية.هات_عنصرا(ع)، شـبم.عـقدة]؛
+                عرف تعريف: حـاوية_معجمية[حاوية.هات_عنصرا(ع)، شـبم.عـقدة]؛
                 عرف الاسم_العربي: سند[نـص](تعريف.هات_عنصرا("first")~مثل[سند[شـبم.مـعرف]].القيمة.القيمة)؛
                 عرف الاسم_الإنجليزي: سند[نـص](تعريف.هات_عنصرا("second")~مثل[سند[شـبم.مـعرف]].القيمة.القيمة)؛
                 نـبم.مدير_شبم.احشر_شبم(
                     شبم {
-                        عرف اسم_عربي: لقب اسم_إنجليزي؛
-                        عرف اسم_الإنتقال_عربي: لقب اسم_الإنتقال_إنجليزي؛
+                        ترجمة ar اسم_عربي: اسم_إنجليزي؛
+                        ترجمة ar اسم_الإنتقال_عربي: اسم_الإنتقال_إنجليزي؛
                     }،
-                    تـطبيق[نـص، سند[شـبم.عـقدة]]()
+                    مـعجم[نـص، سند[شـبم.عـقدة]]()
                         .حدد(نـص("اسم_عربي")، شـبم.مـعرف(الاسم_العربي))
                         .حدد(نـص("اسم_إنجليزي")، شـبم.مـعرف(الاسم_الإنجليزي))
                         .حدد(نـص("اسم_الإنتقال_عربي")، شـبم.مـعرف(نـص("انتقال_") + الاسم_العربي))
@@ -353,671 +352,673 @@
         }؛
     }
 
-    عرف طـقم_طرز: لقب StyleSet؛
-    عرف مـحدد_حالة: {
-        عرف _فعال_: لقب StateSelector.ACTIVE؛
-        عرف _معلم_: لقب StateSelector.CHECKED؛
-        عرف _مبدئي_: لقب StateSelector.DEFAULT؛
-        عرف _معطل_: لقب StateSelector.DISABLED؛
-        عرف _فارغ_: لقب StateSelector.EMPTY؛
-        عرف _ممكن_: لقب StateSelector.ENABLED؛
-        عرف _بؤرة_: لقب StateSelector.FOCUS؛
-        عرف _ملء_الشاشة_: لقب StateSelector.FULLSCREEN؛
-        عرف _حوم_: لقب StateSelector.HOVER؛
-        عرف _ضمن_النطاق_: لقب StateSelector.IN_RANGE؛
-        عرف _وسطي_: لقب StateSelector.INTERMEDIATE؛
-        عرف _باطل_: لقب StateSelector.INVALID؛
-        عرف _رابط_: لقب StateSelector.LINK؛
-        عرف _اختياري_: لقب StateSelector.OPTIONAL؛
-        عرف _خارج_النطاق_: لقب StateSelector.OUT_OF_RANGE؛
-        عرف _قراءة_فقط_: لقب StateSelector.READ_ONLY؛
-        عرف _قراءة_وكتابة_: لقب StateSelector.READ_WRITE؛
-        عرف _إلزامي_: لقب StateSelector.REQUIRED؛
-        عرف _مستهدف_: لقب StateSelector.TARGET؛
-        عرف _صالح_: لقب StateSelector.VALID؛
-        عرف _مزار_: لقب StateSelector.VISITED؛
+    ترجمة ar طـقم_طرز: StyleSet؛
+    ترجمة ar مـحدد_حالة: StateSelector؛
+    @دمج عرف StateSelector: {
+        ترجمة ar _فعال_: ACTIVE؛
+        ترجمة ar _معلم_: CHECKED؛
+        ترجمة ar _مبدئي_: DEFAULT؛
+        ترجمة ar _معطل_: DISABLED؛
+        ترجمة ar _فارغ_: EMPTY؛
+        ترجمة ar _ممكن_: ENABLED؛
+        ترجمة ar _بؤرة_: FOCUS؛
+        ترجمة ar _ملء_الشاشة_: FULLSCREEN؛
+        ترجمة ar _حوم_: HOVER؛
+        ترجمة ar _ضمن_النطاق_: IN_RANGE؛
+        ترجمة ar _وسطي_: INTERMEDIATE؛
+        ترجمة ar _باطل_: INVALID؛
+        ترجمة ar _رابط_: LINK؛
+        ترجمة ar _اختياري_: OPTIONAL؛
+        ترجمة ar _خارج_النطاق_: OUT_OF_RANGE؛
+        ترجمة ar _قراءة_فقط_: READ_ONLY؛
+        ترجمة ar _قراءة_وكتابة_: READ_WRITE؛
+        ترجمة ar _إلزامي_: REQUIRED؛
+        ترجمة ar _مستهدف_: TARGET؛
+        ترجمة ar _صالح_: VALID؛
+        ترجمة ar _مزار_: VISITED؛
     }
 
-    عرف تـحريك: لقب Animation؛
+    ترجمة ar تـحريك: Animation؛
     @دمج صنف تـحريك {
-        عرف حدد: لقب set؛
+        ترجمة ar حدد: set؛
     }
 
-    عرف أبـعاد: لقب Dimensions؛
+    ترجمة ar أبـعاد: Dimensions؛
     @دمج صنف أبـعاد {
-        عرف عرض: لقب width؛
-        عرف طول: لقب height؛
+        ترجمة ar عرض: width؛
+        ترجمة ar طول: height؛
     }
 
-    عرف مـستطيل: لقب Rectangle؛
+    ترجمة ar مـستطيل: Rectangle؛
     @دمج صنف مـستطيل {
-        عرف س: لقب x؛
-        عرف ص: لقب y؛
-        عرف عرض: لقب width؛
-        عرف طول: لقب height؛
+        ترجمة ar س: x؛
+        ترجمة ar ص: y؛
+        ترجمة ar عرض: width؛
+        ترجمة ar طول: height؛
     }
 
-    عرف لـون: لقب Color؛
+    ترجمة ar لـون: Color؛
     @دمج صنف لـون {
-        عرف أحمر: لقب red؛
-        عرف أخضر: لقب green؛
-        عرف أزرق: لقب blue؛
-        عرف شفافية: لقب alpha؛
-        عرف حول_لنص: لقب toString؛
+        ترجمة ar أحمر: red؛
+        ترجمة ar أخضر: green؛
+        ترجمة ar أزرق: blue؛
+        ترجمة ar شفافية: alpha؛
+        ترجمة ar حول_لنص: toString؛
     }
 
-    عرف مـسافة: لقب Length؛
+    ترجمة ar مـسافة: Length؛
     @دمج صنف مـسافة {
-        عرف بكسلات: لقب px؛
-        عرف نقاط: لقب pt؛
-        عرف مم: لقب mm؛
-        عرف عن: لقب vw؛
-        عرف طن: لقب vh؛
-        عرف بنص: لقب vmin؛
-        عرف بنك: لقب vmax؛
-        عرف حخ: لقب em؛
-        عرف مئوي: لقب percent؛
-        عرف تلقائي: لقب auto؛
-        عرف موروث: لقب inherit؛
+        ترجمة ar بكسلات: px؛
+        ترجمة ar نقاط: pt؛
+        ترجمة ar مم: mm؛
+        ترجمة ar عن: vw؛
+        ترجمة ar طن: vh؛
+        ترجمة ar بنص: vmin؛
+        ترجمة ar بنك: vmax؛
+        ترجمة ar حخ: em؛
+        ترجمة ar مئوي: percent؛
+        ترجمة ar تلقائي: auto؛
+        ترجمة ar موروث: inherit؛
 
-        عرف حول_لنص: لقب toString؛
+        ترجمة ar حول_لنص: toString؛
     }
 
-    عرف مـسافة4: لقب Length4؛
+    ترجمة ar مـسافة4: Length4؛
     @دمج صنف مـسافة4 {
-        عرف بكسلات: لقب px؛
-        عرف نقاط: لقب pt؛
-        عرف مم: لقب mm؛
-        عرف عن: لقب vw؛
-        عرف طن: لقب vh؛
-        عرف بنص: لقب vmin؛
-        عرف بنك: لقب vmax؛
-        عرف حخ: لقب em؛
-        عرف مئوي: لقب percent؛
-        عرف تلقائي: لقب auto؛
-        عرف موروث: لقب inherit؛
+        ترجمة ar بكسلات: px؛
+        ترجمة ar نقاط: pt؛
+        ترجمة ar مم: mm؛
+        ترجمة ar عن: vw؛
+        ترجمة ar طن: vh؛
+        ترجمة ar بنص: vmin؛
+        ترجمة ar بنك: vmax؛
+        ترجمة ar حخ: em؛
+        ترجمة ar مئوي: percent؛
+        ترجمة ar تلقائي: auto؛
+        ترجمة ar موروث: inherit؛
 
-        عرف حول_لنص: لقب toString؛
+        ترجمة ar حول_لنص: toString؛
     }
 
-    عرف انـتقال: لقب Transition؛
+    ترجمة ar انـتقال: Transition؛
     @دمج صنف انـتقال {
-        عرف المدة: لقب duration؛
-        عرف الدالة: لقب fn؛
-        عرف التأخير: لقب delay؛
-        عرف حول_لنص: لقب toString؛
+        ترجمة ar المدة: duration؛
+        ترجمة ar الدالة: fn؛
+        ترجمة ar التأخير: delay؛
+        ترجمة ar حول_لنص: toString؛
     }
 
-    عرف تـحول: لقب Transform؛
+    ترجمة ar تـحول: Transform؛
     @دمج وحدة تـحول {
-        عرف ماتركس: لقب matrix؛
-        عرف دور: لقب rotate؛
-        عرف حجم: لقب scale؛
-        عرف أزح: لقب translate؛
+        ترجمة ar ماتركس: matrix؛
+        ترجمة ar دور: rotate؛
+        ترجمة ar حجم: scale؛
+        ترجمة ar أزح: translate؛
     }
 
-    عرف خـلفية: لقب Background؛
+    ترجمة ar خـلفية: Background؛
     @دمج صنف خـلفية {
-        عرف حول_لنص: لقب toString؛
+        ترجمة ar حول_لنص: toString؛
     }
 
-    عرف مـرونة: لقب Flex؛
+    ترجمة ar مـرونة: Flex؛
     @دمج صنف مـرونة {
-        عرف حول_لنص: لقب toString؛
+        ترجمة ar حول_لنص: toString؛
     }
 
-    عرف ظـل_صندوق: لقب BoxShadow؛
+    ترجمة ar ظـل_صندوق: BoxShadow؛
     @دمج صنف ظـل_صندوق {
-        عرف حول_لنص: لقب toString؛
+        ترجمة ar حول_لنص: toString؛
     }
 
-    عرف ظـل_نص: لقب TextShadow؛
+    ترجمة ar ظـل_نص: TextShadow؛
     @دمج صنف ظـل_نص {
-        عرف حول_لنص: لقب toString؛
+        ترجمة ar حول_لنص: toString؛
     }
 
-    عرف مـوقع: لقب Position؛
+    ترجمة ar مـوقع: Position؛
     @دمج صنف مـوقع {
-        عرف _ساكن_: لقب STATIC؛
-        عرف _نسبي_: لقب RELATIVE؛
-        عرف _مثبت_: لقب FIXED؛
-        عرف _مطلق_: لقب ABSOLUTE؛
-        عرف _لزج_: لقب STICKY؛
+        ترجمة ar _ساكن_: STATIC؛
+        ترجمة ar _نسبي_: RELATIVE؛
+        ترجمة ar _مثبت_: FIXED؛
+        ترجمة ar _مطلق_: ABSOLUTE؛
+        ترجمة ar _لزج_: STICKY؛
     }
 
-    عرف فـيض: لقب Overflow؛
+    ترجمة ar فـيض: Overflow؛
     @دمج صنف فـيض {
-        عرف _ظاهر_: لقب VISIBLE؛
-        عرف _مخفي_: لقب HIDDEN؛
-        عرف _مقطوع_: لقب CLIP؛
-        عرف _تمرير_: لقب SCROLL؛
-        عرف _تلقائي_: لقب AUTO؛
+        ترجمة ar _ظاهر_: VISIBLE؛
+        ترجمة ar _مخفي_: HIDDEN؛
+        ترجمة ar _مقطوع_: CLIP؛
+        ترجمة ar _تمرير_: SCROLL؛
+        ترجمة ar _تلقائي_: AUTO؛
     }
 
-    عرف فـيض_كتابة: لقب TextOverflow؛
+    ترجمة ar فـيض_كتابة: TextOverflow؛
     @دمج صنف فـيض_كتابة {
-        عرف _قطع_: لقب CLIP؛
-        عرف _نقط_: لقب ELLIPSIS؛
+        ترجمة ar _قطع_: CLIP؛
+        ترجمة ar _نقط_: ELLIPSIS؛
     }
 
-    عرف إظـهار: لقب Display؛
+    ترجمة ar إظـهار: Display؛
     @دمج صنف إظـهار {
-        عرف _ضمني_: لقب INLINE؛
-        عرف _كتلة_ضمنية_: لقب INLINE_BLOCK؛
-        عرف _كتلة_: لقب BLOCK؛
-        عرف _مرن_: لقب FLEX؛
-        عرف _شبكة_: لقب GRID؛
-        عرف _مخفي_: لقب NONE؛
+        ترجمة ar _ضمني_: INLINE؛
+        ترجمة ar _كتلة_ضمنية_: INLINE_BLOCK؛
+        ترجمة ar _كتلة_: BLOCK؛
+        ترجمة ar _مرن_: FLEX؛
+        ترجمة ar _شبكة_: GRID؛
+        ترجمة ar _مخفي_: NONE؛
     }
 
-    عرف نـسق: لقب Layout؛
+    ترجمة ar نـسق: Layout؛
     @دمج صنف نـسق {
-        عرف _سطر_: لقب ROW؛
-        عرف _سطر_معكوس_: لقب ROW_REVERSE؛
-        عرف _عمود_: لقب COLUMN؛
-        عرف _عمود_معكوس_: لقب COLUMN_REVERSE؛
+        ترجمة ar _سطر_: ROW؛
+        ترجمة ar _سطر_معكوس_: ROW_REVERSE؛
+        ترجمة ar _عمود_: COLUMN؛
+        ترجمة ar _عمود_معكوس_: COLUMN_REVERSE؛
     }
 
-    عرف لـف_مرونة: لقب FlexWrap؛
+    ترجمة ar لـف_مرونة: FlexWrap؛
     @دمج صنف لـف_مرونة {
-        عرف _بلا_لف_: لقب NOWRAP؛
-        عرف _لف_: لقب WRAP؛
-        عرف _لف_معكوس_: لقب WRAP_REVERSE؛
+        ترجمة ar _بلا_لف_: NOWRAP؛
+        ترجمة ar _لف_: WRAP؛
+        ترجمة ar _لف_معكوس_: WRAP_REVERSE؛
     }
 
-    عرف مـحاذاة: لقب Align؛
+    ترجمة ar مـحاذاة: Align؛
     @دمج صنف مـحاذاة {
-        عرف _بداية_: لقب START؛
-        عرف _وسط_: لقب CENTER؛
-        عرف _نهاية_: لقب END؛
-        عرف _تمدد_: لقب STRETCH؛
+        ترجمة ar _بداية_: START؛
+        ترجمة ar _وسط_: CENTER؛
+        ترجمة ar _نهاية_: END؛
+        ترجمة ar _تمدد_: STRETCH؛
     }
 
-    عرف مـلء_سطر: لقب Justify؛
+    ترجمة ar مـلء_سطر: Justify؛
     @دمج صنف مـلء_سطر {
-        عرف _بداية_: لقب START؛
-        عرف _وسط_: لقب CENTER؛
-        عرف _نهاية_: لقب END؛
-        عرف _تمدد_: لقب STRETCH؛
-        عرف _مسافة_بينية_: لقب SPACE_BETWEEN؛
-        عرف _مسافة_محيطية_: لقب SPACE_AROUND؛
-        عرف _مسافة_متساوية_: لقب SPACE_EVENLY؛
+        ترجمة ar _بداية_: START؛
+        ترجمة ar _وسط_: CENTER؛
+        ترجمة ar _نهاية_: END؛
+        ترجمة ar _تمدد_: STRETCH؛
+        ترجمة ar _مسافة_بينية_: SPACE_BETWEEN؛
+        ترجمة ar _مسافة_محيطية_: SPACE_AROUND؛
+        ترجمة ar _مسافة_متساوية_: SPACE_EVENLY؛
     }
 
-    عرف مـؤشر: لقب Cursor؛
+    ترجمة ar مـؤشر: Cursor؛
     @دمج صنف مـؤشر {
-        عرف _تلقائي_: لقب AUTO؛
-        عرف _مبدئي_: لقب DEFAULT؛
-        عرف _مساعدة_: لقب HELP؛
-        عرف _سبابة_: لقب POINTER؛
-        عرف _تقدم_: لقب PROGRESS؛
-        عرف _انتظار_: لقب WAIT؛
-        عرف _تقاطع_: لقب CROSSHAIR؛
-        عرف _كتابة_: لقب TEXT؛
-        عرف _تحريك_: لقب MOVE؛
-        عرف _ممنوع_: لقب NOT_ALLOWED؛
-        عرف _إمساك_: لقب GRAB؛
-        عرف _ممسك_: لقب GRABBING؛
-        عرف _تحجيم_أفقي_: لقب EW_RESIZE؛
-        عرف _تحجيم_عمودي_: لقب NS_RESIZE؛
-        عرف _تحجيم_مائل_: لقب NESW_RESIZE؛
-        عرف _تحجيم_مائل_معكوس_: لقب NWSE_RESIZE؛
-        عرف _تكبير_: لقب ZOOM_IN؛
-        عرف _تصغير_: لقب ZOOM_OUT؛
+        ترجمة ar _تلقائي_: AUTO؛
+        ترجمة ar _مبدئي_: DEFAULT؛
+        ترجمة ar _مساعدة_: HELP؛
+        ترجمة ar _سبابة_: POINTER؛
+        ترجمة ar _تقدم_: PROGRESS؛
+        ترجمة ar _انتظار_: WAIT؛
+        ترجمة ar _تقاطع_: CROSSHAIR؛
+        ترجمة ar _كتابة_: TEXT؛
+        ترجمة ar _تحريك_: MOVE؛
+        ترجمة ar _ممنوع_: NOT_ALLOWED؛
+        ترجمة ar _إمساك_: GRAB؛
+        ترجمة ar _ممسك_: GRABBING؛
+        ترجمة ar _تحجيم_أفقي_: EW_RESIZE؛
+        ترجمة ar _تحجيم_عمودي_: NS_RESIZE؛
+        ترجمة ar _تحجيم_مائل_: NESW_RESIZE؛
+        ترجمة ar _تحجيم_مائل_معكوس_: NWSE_RESIZE؛
+        ترجمة ar _تكبير_: ZOOM_IN؛
+        ترجمة ar _تصغير_: ZOOM_OUT؛
     }
 
-    عرف طـراز_إطار: لقب BorderStyle؛
+    ترجمة ar طـراز_إطار: BorderStyle؛
     @دمج صنف طـراز_إطار {
-        عرف _منقط_: لقب DOTTED؛
-        عرف _مقطع_: لقب DASHED؛
-        عرف _مستمر_: لقب SOLID؛
-        عرف _مزدوج_: لقب DOUBLE؛
-        عرف _أخدود_: لقب GROOVE؛
-        عرف _حافة_: لقب RIDGE؛
-        عرف _بلا_: لقب NONE؛
-        عرف _مخفي_: لقب HIDDEN؛
+        ترجمة ar _منقط_: DOTTED؛
+        ترجمة ar _مقطع_: DASHED؛
+        ترجمة ar _مستمر_: SOLID؛
+        ترجمة ar _مزدوج_: DOUBLE؛
+        ترجمة ar _أخدود_: GROOVE؛
+        ترجمة ar _حافة_: RIDGE؛
+        ترجمة ar _بلا_: NONE؛
+        ترجمة ar _مخفي_: HIDDEN؛
     }
 
-    عرف تـقطيع_كلمات: لقب WordBreak؛
+    ترجمة ar تـقطيع_كلمات: WordBreak؛
     @دمج صنف تـقطيع_كلمات {
-        عرف _عادي_: لقب NORMAL؛
-        عرف _قطع_الكل_: لقب BREAK_ALL؛
-        عرف _احتفظ_بالكل_: لقب KEEP_ALL؛
-        عرف _قطع_الكلمات_: لقب BREAK_WORD؛
+        ترجمة ar _عادي_: NORMAL؛
+        ترجمة ar _قطع_الكل_: BREAK_ALL؛
+        ترجمة ar _احتفظ_بالكل_: KEEP_ALL؛
+        ترجمة ar _قطع_الكلمات_: BREAK_WORD؛
     }
 
-    عرف مـحرف_مسافة: لقب WhiteSpace؛
+    ترجمة ar مـحرف_مسافة: WhiteSpace؛
     @دمج صنف مـحرف_مسافة {
-        عرف _عادي_: لقب NORMAL؛
-        عرف _حرفي_: لقب PRE؛
-        عرف _حرفي_لف_: لقب PRE_WRAP؛
-        عرف _حرفي_سطر_: لقب PRE_LINE؛
+        ترجمة ar _عادي_: NORMAL؛
+        ترجمة ar _حرفي_: PRE؛
+        ترجمة ar _حرفي_لف_: PRE_WRAP؛
+        ترجمة ar _حرفي_سطر_: PRE_LINE؛
     }
 
-    عرف اتـجاه: لقب Direction؛
+    ترجمة ar اتـجاه: Direction؛
     @دمج صنف اتـجاه {
-        عرف _من_اليسار_: لقب LTR؛
-        عرف _من_اليمين_: لقب RTL؛
+        ترجمة ar _من_اليسار_: LTR؛
+        ترجمة ar _من_اليمين_: RTL؛
     }
 
-    عرف زخـرفة_نص: لقب TextDecoration؛
+    ترجمة ar زخـرفة_نص: TextDecoration؛
     @دمج صنف زخـرفة_نص {
-        عرف _بلا_: لقب NONE؛
-        عرف _تحت_: لقب UNDERLINE؛
-        عرف _فوق_: لقب OVERLINE؛
-        عرف _خلال_: لقب LINE_THROUGH؛
+        ترجمة ar _بلا_: NONE؛
+        ترجمة ar _تحت_: UNDERLINE؛
+        ترجمة ar _فوق_: OVERLINE؛
+        ترجمة ar _خلال_: LINE_THROUGH؛
     }
 
-    عرف طـراز_زخرفة_نص: لقب TextDecorationStyle؛
+    ترجمة ar طـراز_زخرفة_نص: TextDecorationStyle؛
     @دمج صنف طـراز_زخرفة_نص {
-        عرف _مستمر_: لقب SOLID؛
-        عرف _مزدوج_: لقب DOUBLE؛
-        عرف _منقط_: لقب DOTTED؛
-        عرف _مقطع_: لقب DASHED؛
-        عرف _متموج_: لقب WAVY؛
+        ترجمة ar _مستمر_: SOLID؛
+        ترجمة ar _مزدوج_: DOUBLE؛
+        ترجمة ar _منقط_: DOTTED؛
+        ترجمة ar _مقطع_: DASHED؛
+        ترجمة ar _متموج_: WAVY؛
     }
 
-    عرف مـحاذاة_نص: لقب TextAlign؛
+    ترجمة ar مـحاذاة_نص: TextAlign؛
     @دمج صنف مـحاذاة_نص {
-        عرف _يسار_: لقب LEFT؛
-        عرف _يمين_: لقب RIGHT؛
-        عرف _وسط_: لقب CENTER؛
-        عرف _املأ_: لقب JUSTIFY؛
+        ترجمة ar _يسار_: LEFT؛
+        ترجمة ar _يمين_: RIGHT؛
+        ترجمة ar _وسط_: CENTER؛
+        ترجمة ar _املأ_: JUSTIFY؛
     }
 
-    عرف سـمك_خط: {
-        عرف _عادي_: لقب FontWeight.NORMAL؛
-        عرف _سميك_: لقب FontWeight.BOLD؛
+    ترجمة ar سـمك_خط: FontWeight؛
+    @دمج عرف FontWeight: {
+        ترجمة ar _عادي_: NORMAL؛
+        ترجمة ar _سميك_: BOLD؛
     }
 
-    عرف طـوفان: لقب Floating؛
+    ترجمة ar طـوفان: Floating؛
     @دمج صنف طـوفان {
-        عرف _بلا_: لقب NONE؛
-        عرف _يسار_: لقب LEFT؛
-        عرف _يمين_: لقب RIGHT؛
+        ترجمة ar _بلا_: NONE؛
+        ترجمة ar _يسار_: LEFT؛
+        ترجمة ar _يمين_: RIGHT؛
     }
 
-    عرف مـوقع_خلفية: لقب BackgroundPosition؛
+    ترجمة ar مـوقع_خلفية: BackgroundPosition؛
     @دمج صنف مـوقع_خلفية {
-        عرف _مركز_: لقب CENTER؛
-        عرف _يمين_: لقب RIGHT؛
-        عرف _يسار_: لقب LEFT؛
-        عرف _فوق_: لقب TOP؛
-        عرف _تحت_: لقب BOTTOM؛
+        ترجمة ar _مركز_: CENTER؛
+        ترجمة ar _يمين_: RIGHT؛
+        ترجمة ar _يسار_: LEFT؛
+        ترجمة ar _فوق_: TOP؛
+        ترجمة ar _تحت_: BOTTOM؛
     }
 
-    عرف حـجم_خلفية: لقب BackgroundSize؛
+    ترجمة ar حـجم_خلفية: BackgroundSize؛
     @دمج صنف حـجم_خلفية {
-        عرف _احتواء_: لقب CONTAIN؛
-        عرف _تغطية_: لقب COVER؛
+        ترجمة ar _احتواء_: CONTAIN؛
+        ترجمة ar _تغطية_: COVER؛
     }
 
-    عرف خـوارزمية_تحجيم: لقب ScalingAlgorithm؛
+    ترجمة ar خـوارزمية_تحجيم: ScalingAlgorithm؛
     @دمج صنف خـوارزمية_تحجيم {
-        عرف _تلقائي_: لقب AUTO؛
-        عرف _أملس_: لقب SMOOTH؛
-        عرف _جودة_عالية_: لقب HIGH_QUALITY؛
-        عرف _مبكسل_: لقب PIXELATED؛
-        عرف _حواف_هشة_: لقب CRISP_EDGES؛
+        ترجمة ar _تلقائي_: AUTO؛
+        ترجمة ar _أملس_: SMOOTH؛
+        ترجمة ar _جودة_عالية_: HIGH_QUALITY؛
+        ترجمة ar _مبكسل_: PIXELATED؛
+        ترجمة ar _حواف_هشة_: CRISP_EDGES؛
     }
 
     //==========================================================================
     // ضبيطات
 
-    عرف ضـبيطة: لقب Widget؛
+    ترجمة ar ضـبيطة: Widget؛
     @دمج صنف ضـبيطة {
-        عرف الطراز: لقب style؛
-        عرف معرف: لقب id؛
+        ترجمة ar الطراز: style؛
+        ترجمة ar معرف: id؛
         عرب_خصلة[اسم_الفئة، _اسم_الفئة، className, ClassName]؛
-        عرف عند_تغير_الأبعاد: لقب onResize؛
-        عرف عند_دخول_المؤشر: لقب onMouseEnter؛
-        عرف عند_خروج_المؤشر: لقب onMouseOut؛
-        عرف عند_بدء_النقرة: لقب onMouseDown؛
-        عرف عند_انتهاء_النقرة: لقب onMouseUp؛
-        عرف عند_تحريك_المؤشر: لقب onMouseMove؛
-        عرف عند_بدء_اللمس: لقب onTouchStart؛
-        عرف عند_انتهاء_اللمس: لقب onTouchEnd؛
-        عرف عند_تحريك_اللمس: لقب onTouchMove؛
-        عرف عند_الضغط: لقب onClick؛
-        عرف هات_الأبعاد: لقب getDimensions؛
-        عرف هات_المستطيل_المحيط: لقب getBoundingRect؛
-        عرف التمس_احتكار_المؤشر: لقب requestPointerLock؛
-        عرف التمس_ملء_الشاشة: لقب requestFullScreen؛
-        عرف مرر_إلى_المرأى: لقب scrollIntoView؛
+        ترجمة ar عند_تغير_الأبعاد: onResize؛
+        ترجمة ar عند_دخول_المؤشر: onMouseEnter؛
+        ترجمة ar عند_خروج_المؤشر: onMouseOut؛
+        ترجمة ar عند_بدء_النقرة: onMouseDown؛
+        ترجمة ar عند_انتهاء_النقرة: onMouseUp؛
+        ترجمة ar عند_تحريك_المؤشر: onMouseMove؛
+        ترجمة ar عند_بدء_اللمس: onTouchStart؛
+        ترجمة ar عند_انتهاء_اللمس: onTouchEnd؛
+        ترجمة ar عند_تحريك_اللمس: onTouchMove؛
+        ترجمة ar عند_الضغط: onClick؛
+        ترجمة ar هات_الأبعاد: getDimensions؛
+        ترجمة ar هات_المستطيل_المحيط: getBoundingRect؛
+        ترجمة ar التمس_احتكار_المؤشر: requestPointerLock؛
+        ترجمة ar التمس_ملء_الشاشة: requestFullScreen؛
+        ترجمة ar مرر_إلى_المرأى: scrollIntoView؛
     }
 
-    عرف ضـبيطة_أساسية: لقب BasicWidget؛
+    ترجمة ar ضـبيطة_أساسية: BasicWidget؛
     @دمج صنف ضـبيطة_أساسية {
         عرب_خصلة[معرف_دوم، _معرف_دوم، domId, DomId]؛
         عرب_خصلة[التلميح، _التلميح، hint, Hint]؛
     }
 
-    عرف صـندوق : لقب Box؛
+    ترجمة ar صـندوق: Box؛
     @دمج صنف صـندوق {
-        عرف فروع: لقب children؛
-        عرف أضف_فروع: لقب addChildren؛
-        عرف أضف_فروعا: لقب addChildren؛
-        عرف احشر_فرعا: لقب insertChild؛
-        عرف أزل_فروع: لقب removeChildren؛
-        عرف أزل_فروعا: لقب removeChildren؛
-        عرف أزل_كل_الفروع: لقب removeAllChildren؛
+        ترجمة ar فروع: children؛
+        ترجمة ar أضف_فروعا: addChildren؛
+        ترجمة ar احشر_فرعا: insertChild؛
+        ترجمة ar أزل_فروعا: removeChildren؛
+        ترجمة ar أزل_كل_الفروع: removeAllChildren؛
     }
 
-    عرف فـيديو: لقب Video؛
+    ترجمة ar فـيديو: Video؛
     @دمج صنف فـيديو {
-        عرف مصفوفة_مصدر: لقب sourceArray؛
-        عرف مصفوفة_المسارات: لقب trackArray؛
-        عرف التحكمات: لقب controls؛
-        عرف تشغيل_تلقائي: لقب autoplay؛
+        ترجمة ar مصفوفة_مصدر: sourceArray؛
+        ترجمة ar مصفوفة_المسارات: trackArray؛
+        ترجمة ar التحكمات: controls؛
+        ترجمة ar تشغيل_تلقائي: autoplay؛
     }
 
-    عرف مـصدر_فيديو: لقب VideoSource؛
+    ترجمة ar مـصدر_فيديو: VideoSource؛
     @دمج صنف مـصدر_فيديو {
-        عرف مصدر: لقب src؛
-        عرف نوع_الفيديو: لقب videoType؛
+        ترجمة ar مصدر: src؛
+        ترجمة ar نوع_الفيديو: videoType؛
     }
 
-    عرف مـسار_فيديو: لقب VideoTrack؛
+    ترجمة ar مـسار_فيديو: VideoTrack؛
     @دمج صنف مـسار_فيديو {
-        عرف مصدر: لقب src؛
-        عرف نوع_الفيديو: لقب kind؛
-        عرف لغة_المصدر: لقب srclang؛
-        عرف النص_الظاهر: لقب label؛
+        ترجمة ar مصدر: src؛
+        ترجمة ar نوع_الفيديو: kind؛
+        ترجمة ar لغة_المصدر: srclang؛
+        ترجمة ar النص_الظاهر: label؛
     }
-    عرف صـورة_متعددة: لقب Picture؛
+    ترجمة ar صـورة_متعددة: Picture؛
     @دمج صنف صـورة_متعددة {
-        عرف مصفوفة_مصدر: لقب sourceArray؛
-        عرف حدد_الفرع: لقب setChild؛
+        ترجمة ar مصفوفة_مصدر: sourceArray؛
+        ترجمة ar حدد_الفرع: setChild؛
     }
 
-    عرف مـصدر_صورة: لقب ImageSource؛
+    ترجمة ar مـصدر_صورة: ImageSource؛
     @دمج صنف مـصدر_صورة {
-        عرف مصدر: لقب src؛
-        عرف العرض_الأعظمي: لقب maxWidth؛
+        ترجمة ar مصدر: src؛
+        ترجمة ar العرض_الأعظمي: maxWidth؛
     }
 
-    عرف مـرسم: لقب Canvas؛
+    ترجمة ar مـرسم: Canvas؛
     @دمج صنف مـرسم {
-        عرف رسم: لقب drawing؛
-        عرف معرف_مورد: لقب resourceId؛
+        ترجمة ar رسم: drawing؛
+        ترجمة ar معرف_مورد: resourceId؛
         عرب_خصلة[عرض_الصورة، _عرض_الصورة، bitmapWidth، BitmapWidth]؛
         عرب_خصلة[طول_الصورة، _طول_الصورة، bitmapHeight، BitmapHeight]؛
     }
 
-    عرف صـورة: لقب Image؛
+    ترجمة ar صـورة: Image؛
     @دمج صنف صـورة {
         عرب_خصلة[الرابط، _الرابط، url، Url]؛
     }
 
-    عرف كـتابة: لقب Text؛
+    ترجمة ar كـتابة: Text؛
     @دمج صنف كـتابة {
         عرب_خصلة[النص، _النص، text، Text]؛
         عرب_خصلة[المعرف_المستهدف، _المعرف_المستهدف، targetId، TargetId]؛
     }
 
-    عرف الـزر: لقب Button؛
+    ترجمة ar الـزر: Button؛
     @دمج صنف الـزر {
         عرب_خصلة[النص، _النص، text، Text]؛
     }
 
-    عرف الـزر_الانتقائي: لقب RadioButton؛
+    ترجمة ar الـزر_الانتقائي: RadioButton؛
     @دمج صنف الـزر_الانتقائي {
         عرب_خصلة[القيمة، _القيمة، value، Value]؛
         عرب_خصلة[الاسم، _الاسم، name، Name]؛
         عرب_خصلة[معطل، _معطل، disabled، Disabled]؛
         عرب_خصلة[محدد، _محدد، checked، Checked]؛
-        عرف عند_التغيير: لقب onChanged؛
+        ترجمة ar عند_التغيير: onChanged؛
     }
 
-    عرف صـندوق_تفعيل: لقب CheckBox؛
+    ترجمة ar صـندوق_تفعيل: CheckBox؛
     @دمج صنف صـندوق_تفعيل {
         عرب_خصلة[القيمة، _القيمة، value، Value]؛
         عرب_خصلة[معطل، _معطل، disabled، Disabled]؛
         عرب_خصلة[مفعل، _مفعل، checked، Checked]؛
-        عرف عند_التغيير: لقب onChanged؛
+        ترجمة ar عند_التغيير: onChanged؛
     }
 
-    عرف مـدخل_نص: لقب TextInput؛
+    ترجمة ar مـدخل_نص: TextInput؛
     @دمج صنف مـدخل_نص {
         عرب_خصلة[النص، _النص، text، Text]؛
         عرب_خصلة[قيمة_وصفية، _قيمة_وصفية، placeholder، Placeholder]؛
-        عرف عند_التغيير: لقب onChanged؛
-        عرف عند_كبس_مفتاح: لقب onKeyPress؛
-        عرف عند_انتهاء_الكبسة: لقب onKeyUp؛
+        ترجمة ar عند_التغيير: onChanged؛
+        ترجمة ar عند_كبس_مفتاح: onKeyPress؛
+        ترجمة ar عند_انتهاء_الكبسة: onKeyUp؛
     }
 
-    عرف مـدخل: لقب Input؛
+    ترجمة ar مـدخل: Input؛
     @دمج صنف مـدخل {
         عرب_خصلة[النص، _النص، text، Text]؛
         عرب_خصلة[صنف_الإدخال، _صنف_الإدخال، inputType، InputType]؛
         عرب_خصلة[قيمة_وصفية، _قيمة_وصفية، placeholder، Placeholder]؛
         عرب_خصلة[معطل، _معطل، disabled، Disabled]؛
-        عرف عند_التغيير: لقب onChanged؛
-        عرف عند_كبس_مفتاح: لقب onKeyPress؛
-        عرف عند_انتهاء_الكبسة: لقب onKeyUp؛
+
+        ترجمة ar عند_التغيير: onChanged؛
+        ترجمة ar عند_كبس_مفتاح: onKeyPress؛
+        ترجمة ar عند_انتهاء_الكبسة: onKeyUp؛
     }
 
-    عرف خـيارات: لقب Select؛
+    ترجمة ar خـيارات: Select؛
     @دمج صنف خـيارات {
         عرب_خصلة[العناصر، _العناصر، items، Items]؛
-        عرف عند_التغيير: لقب onChanged؛
-        عرف هات_القيمة_المختارة: لقب getSelectedValue؛
-        عرف اختر_قيمة: لقب selectValue؛
+
+        ترجمة ar عند_التغيير: onChanged؛
+        ترجمة ar هات_القيمة_المختارة: getSelectedValue؛
+        ترجمة ar اختر_قيمة: selectValue؛
     }
 
-    عرف ارتـباط_تشعبي: لقب Hyperlink؛
+    ترجمة ar ارتـباط_تشعبي: Hyperlink؛
     @دمج صنف ارتـباط_تشعبي {
-        عرف فرع: لقب child؛
-        عرف حدد_الفرع: لقب setChild؛
+        ترجمة ar فرع: child؛
+        ترجمة ar حدد_الفرع: setChild؛
         عرب_خصلة[العنوان، _العنوان، url، Url]؛
         عرب_خصلة[لسان_جديد، _لسان_جديد، newTab، NewTab]؛
     }
 
-    عرف مـشهد_وثيقة: لقب DocView؛
+    ترجمة ar مـشهد_وثيقة: DocView؛
     @دمج صنف مـشهد_وثيقة {
-        عرف حدد_لتنف: لقب setHtml؛
-        عرف حدد_ماركداون: لقب setMarkdown؛
+        ترجمة ar حدد_لتنف: setHtml؛
+        ترجمة ar حدد_ماركداون: setMarkdown؛
     }
 
-    عرف مـتصفح: لقب Browser؛
+    ترجمة ar مـتصفح: Browser؛
     @دمج صنف مـتصفح {
         عرب_خصلة[الرابط، _الرابط، url، Url]؛
-        عرف أرسل_رسالة: لقب postMessage؛
+        ترجمة ar أرسل_رسالة: postMessage؛
     }
 
     //==========================================================================
     // مركبات
 
-    عرف مـركب: لقب Component؛
+    ترجمة ar مـركب: Component؛
     @دمج صنف مـركب {
-        عرف المشهد: لقب view؛
-        عرف استبق_البناء: لقب beforeBuild؛
-        عرف تذيل_البناء: لقب afterBuild؛
-        عرف استبق_الإزالة: لقب beforeUnbuild؛
-        عرف تذيل_الإزالة: لقب afterUnbuild؛
+        ترجمة ar المشهد: view؛
+        ترجمة ar استبق_البناء: beforeBuild؛
+        ترجمة ar تذيل_البناء: afterBuild؛
+        ترجمة ar استبق_الإزالة: beforeUnbuild؛
+        ترجمة ar تذيل_الإزالة: afterUnbuild؛
     }
 
-    عرف مـبدال: لقب Switcher؛
+    ترجمة ar مـبدال: Switcher؛
     @دمج صنف مـبدال {
-        عرف حدد_الانتقال: لقب setTransition؛
-        عرف بدل_إلى: لقب switchTo؛
-        عرف أيجب_الاحتفاظ_بالفرع: لقب shouldPreserveChild؛
+        ترجمة ar حدد_الانتقال: setTransition؛
+        ترجمة ar بدل_إلى: switchTo؛
+        ترجمة ar أيجب_الاحتفاظ_بالفرع: shouldPreserveChild؛
     }
 
-    عرف انـتقال_مبدال: لقب SwitcherTransition؛
+    ترجمة ar انـتقال_مبدال: SwitcherTransition؛
     @دمج صنف انـتقال_مبدال {
-        عرف طراز_المشهد_الحالي: لقب currentViewStyle؛
-        عرف طراز_المشهد_التالي: لقب incomingViewStyle؛
-        عرف المدة_الكلية: لقب totalDuration؛
+        ترجمة ar طراز_المشهد_الحالي: currentViewStyle؛
+        ترجمة ar طراز_المشهد_التالي: incomingViewStyle؛
+        ترجمة ar المدة_الكلية: totalDuration؛
     }
 
-    عرف أنشئ_انتقال_انزلاق_مبدال: لقب createSlideSwitcherTransition؛
-    عرف أنشئ_انتقال_تلاشي_مبدال: لقب createFadeSwitcherTransition؛
+    ترجمة ar أنشئ_انتقال_انزلاق_مبدال: createSlideSwitcherTransition؛
+    ترجمة ar أنشئ_انتقال_تلاشي_مبدال: createFadeSwitcherTransition؛
 
-    عرف مـبدال_توجيه: لقب RoutingSwitcher؛
+    ترجمة ar مـبدال_توجيه: RoutingSwitcher؛
     @دمج صنف مـبدال_توجيه {
-        عرف عند_المسار_المجهول: لقب onUnknownRoute؛
-        عرف تسلسل_المسار_الحالي: لقب currentRouteIndex؛
-        عرف مسار: لقب route؛
-        عرف حدد_الانتقال: لقب setTransition؛
-        عرف استنتج_تسلسل_المسار_الحالي: لقب determineCurrentRouteIndex؛
+        ترجمة ar عند_المسار_المجهول: onUnknownRoute؛
+        ترجمة ar تسلسل_المسار_الحالي: currentRouteIndex؛
+        ترجمة ar مسار: route؛
+        ترجمة ar حدد_الانتقال: setTransition؛
+        ترجمة ar استنتج_تسلسل_المسار_الحالي: determineCurrentRouteIndex؛
     }
 
-    عرف مـكداس: لقب Stack؛
+    ترجمة ar مـكداس: Stack؛
     @دمج صنف مـكداس {
-        عرف حدد_الانتقال: لقب setTransition؛
-        عرف أضف: لقب push؛
-        عرف أزل: لقب pop؛
+        ترجمة ar حدد_الانتقال: setTransition؛
+        ترجمة ar أضف: push؛
+        ترجمة ar أزل: pop؛
     }
 
-    عرف أنشئ_انتقال_انزلاق_مكداس: لقب createSlideStackTransition؛
-    عرف أنشئ_انتقال_تلاشي_مكداس: لقب createFadeStackTransition؛
-    عرف أنشئ_انتقال_تلاشي_مع_تحجيم_مكداس: لقب createFadeWithScaleStackTransition؛
+    ترجمة ar أنشئ_انتقال_انزلاق_مكداس: createSlideStackTransition؛
+    ترجمة ar أنشئ_انتقال_تلاشي_مكداس: createFadeStackTransition؛
+    ترجمة ar أنشئ_انتقال_تلاشي_مع_تحجيم_مكداس: createFadeWithScaleStackTransition؛
 
-    عرف مـكداس_توجيه: لقب RoutingStack؛
+    ترجمة ar مـكداس_توجيه: RoutingStack؛
     @دمج صنف مـكداس_توجيه {
-        عرف عند_المسار_المجهول: لقب onUnknownRoute؛
-        عرف مسار: لقب route؛
-        عرف حدد_الانتقال: لقب setTransition؛
+        ترجمة ar عند_المسار_المجهول: onUnknownRoute؛
+        ترجمة ar مسار: route؛
+        ترجمة ar حدد_الانتقال: setTransition؛
     }
 
-    عرف إسـفيجي_ضمنية: لقب EmbeddedSvg؛
+    ترجمة ar إسـفيجي_ضمنية: EmbeddedSvg؛
 
-    عرف مـزلق: لقب SlidingPanel؛
+    ترجمة ar مـزلق: SlidingPanel؛
     @دمج صنف مـزلق {
-        عرف مفتوح: لقب isOpen؛
-        عرف الموقع: لقب position؛
-        عرف حجم_اللوحة: لقب panelSize؛
-        عرف مدة_التحريك: لقب animationDuration؛
-        عرف أغلق_عند_نقر_الخلفية: لقب closeOnBackdropClick؛
-        عرف حدد_المحتوى: لقب setContent؛
-        عرف افتح: لقب open؛
-        عرف أغلق: لقب close؛
-        عرف بدل: لقب toggle؛
+        ترجمة ar مفتوح: isOpen؛
+        ترجمة ar الموقع: position؛
+        ترجمة ar حجم_اللوحة: panelSize؛
+        ترجمة ar مدة_التحريك: animationDuration؛
+        ترجمة ar أغلق_عند_نقر_الخلفية: closeOnBackdropClick؛
+        ترجمة ar حدد_المحتوى: setContent؛
+        ترجمة ar افتح: open؛
+        ترجمة ar أغلق: close؛
+        ترجمة ar بدل: toggle؛
     }
 
-    عرف مـوقع_مزلق: لقب SlidingPanelPosition؛
+    ترجمة ar مـوقع_مزلق: SlidingPanelPosition؛
     @دمج صنف مـوقع_مزلق {
-        عرف _يسار_: لقب LEFT؛
-        عرف _يمين_: لقب RIGHT؛
-        عرف _فوق_: لقب TOP؛
-        عرف _تحت_: لقب BOTTOM؛
+        ترجمة ar _يسار_: LEFT؛
+        ترجمة ar _يمين_: RIGHT؛
+        ترجمة ar _فوق_: TOP؛
+        ترجمة ar _تحت_: BOTTOM؛
     }
 
     //==========================================================================
     // موارد
 
-    عرف مـورد_صورة: لقب ImageResource؛
+    ترجمة ar مـورد_صورة: ImageResource؛
     @دمج صنف مـورد_صورة {
-        عرف معرف: لقب id؛
-        عرف حمل: لقب load؛
-        عرف هيئ_من_مرسم: لقب initFromCanvas؛
-        عرف هات_الأبعاد: لقب getDimensions؛
+        ترجمة ar معرف: id؛
+        ترجمة ar حمل: load؛
+        ترجمة ar هيئ_من_مرسم: initFromCanvas؛
+        ترجمة ar هات_الأبعاد: getDimensions؛
     }
 
-    عرف مـورد_مرسم: لقب CanvasResource؛
+    ترجمة ar مـورد_مرسم: CanvasResource؛
     @دمج صنف مـورد_مرسم {
-        عرف معرف: لقب id؛
-        عرف هيئ: لقب init؛
-        عرف غير_الأبعاد: لقب resize؛
+        ترجمة ar معرف: id؛
+        ترجمة ar هيئ: init؛
+        ترجمة ar غير_الأبعاد: resize؛
     }
 
-    عرف مـورد_صوت: لقب AudioResource؛
+    ترجمة ar مـورد_صوت: AudioResource؛
     @دمج صنف مـورد_صوت {
-        عرف معرف: لقب id؛
-        عرف حمل: لقب load؛
-        عرف شغل: لقب play؛
-        عرف أوقف: لقب stop؛
-        عرف ألبث: لقب pause؛
-        عرف استأنف: لقب resume؛
-        عرف الجهارة: لقب volume؛
-        عرف أمشتغل: لقب isPlaying؛
+        ترجمة ar معرف: id؛
+        ترجمة ar حمل: load؛
+        ترجمة ar شغل: play؛
+        ترجمة ar أوقف: stop؛
+        ترجمة ar ألبث: pause؛
+        ترجمة ar استأنف: resume؛
+        ترجمة ar الجهارة: volume؛
+        ترجمة ar أمشتغل: isPlaying؛
     }
 
     //==========================================================================
     // وسائط
 
-    عرف رسـم: لقب Drawing؛
+    ترجمة ar رسـم: Drawing؛
     @دمج صنف رسـم {
-        عرف ارسم_خطا: لقب drawLine؛
-        عرف ارسم_مضلعا: لقب drawPolygon؛
-        عرف ارسم_مستطيلا_مليئا: لقب drawFilledRect؛
-        عرف فرغ_مستطيلا: لقب clearRect؛
-        عرف ارسم_دائرة: لقب drawCircle؛
-        عرف ارسم_كتابة: لقب drawText؛
-        عرف قس_أبعاد_كتابة: لقب measureText؛
-        عرف حدد_الاتجاه: لقب setDirection؛
-        عرف حدد_نمط_الملء: لقب setFillStyle؛
-        عرف حدد_نمط_القلم: لقب setStrokeStyle؛
-        عرف حدد_عرض_القلم: لقب setLineWidth؛
-        عرف ارسم_صورة: لقب drawImage؛
-        عرف فرغ: لقب clear؛
+        ترجمة ar ارسم_خطا: drawLine؛
+        ترجمة ar ارسم_مضلعا: drawPolygon؛
+        ترجمة ar ارسم_مستطيلا_مليئا: drawFilledRect؛
+        ترجمة ar فرغ_مستطيلا: clearRect؛
+        ترجمة ar ارسم_دائرة: drawCircle؛
+        ترجمة ar ارسم_كتابة: drawText؛
+        ترجمة ar قس_أبعاد_كتابة: measureText؛
+        ترجمة ar حدد_الاتجاه: setDirection؛
+        ترجمة ar حدد_نمط_الملء: setFillStyle؛
+        ترجمة ar حدد_نمط_القلم: setStrokeStyle؛
+        ترجمة ar حدد_عرض_القلم: setLineWidth؛
+        ترجمة ar ارسم_صورة: drawImage؛
+        ترجمة ar فرغ: clear؛
     }
 
     //==========================================================================
     // عامة
 
-    عرف نـافذة: لقب Window؛
+    ترجمة ar نـافذة: Window؛
     @دمج صنف نـافذة {
-        عرف النموذج: لقب instance؛
-        عرف الطراز: لقب style؛
-        عرف مخزن_الجلسة: لقب sessionStorage؛
-        عرف المخزن_المحلي: لقب localStorage؛
-        عرف حدد_المشهد: لقب setView؛
-        عرف أزل_المشهد: لقب unsetView؛
-        عرف الموقع: لقب location؛
-        عرف بروتوكول_الموقع: لقب locationProtocol؛
-        عرف خادم_الموقع: لقب locationHost؛
-        عرف مسار_الموقع: لقب locationPath؛
-        عرف استعلام_الموقع: لقب locationQuery؛
-        عرف وسم_الموقع: لقب locationHash؛
-        عرف هات_متغير_استعلام: لقب getQueryParam؛
-        عرف ادفع_مسارا: لقب pushLocation؛
-        عرف مرئية: لقب visible؛
-        عرف حجم: لقب resize؛
-        عرف المفاتيح_المكبوتة: لقب keysToSwallow؛
-        عرف عند_بدء_الكبسة: لقب onKeyDown؛
-        عرف عند_انتهاء_الكبسة: لقب onKeyUp؛
-        عرف عند_تغير_احتكار_المؤشر: لقب onPointerLockChange؛
-        عرف عند_تغير_ملء_الشاشة: لقب onFullScreenChange؛
-        عرف عند_ربط_مقبض: لقب onGamepadConnected؛
-        عرف عند_فصل_مقبض: لقب onGamepadDisconnected؛
-        عرف عند_تغير_المسار: لقب onLocationChanged؛
-        عرف عند_تغير_المرئية: لقب onVisibilityChanged؛
-        عرف عند_استلام_رسالة: لقب onMessage؛
-        عرف أرسل_رسالة: لقب postMessage؛
-        عرف ارسل_رسالة_للمالك: لقب postMessageToParent؛
+        ترجمة ar النموذج: instance؛
+        ترجمة ar الطراز: style؛
+        ترجمة ar مخزن_الجلسة: sessionStorage؛
+        ترجمة ar المخزن_المحلي: localStorage؛
+        ترجمة ar حدد_المشهد: setView؛
+        ترجمة ar أزل_المشهد: unsetView؛
+        ترجمة ar الموقع: location؛
+        ترجمة ar بروتوكول_الموقع: locationProtocol؛
+        ترجمة ar خادم_الموقع: locationHost؛
+        ترجمة ar مسار_الموقع: locationPath؛
+        ترجمة ar استعلام_الموقع: locationQuery؛
+        ترجمة ar وسم_الموقع: locationHash؛
+        ترجمة ar هات_متغير_استعلام: getQueryParam؛
+        ترجمة ar ادفع_مسارا: pushLocation؛
+        ترجمة ar مرئية: visible؛
+        ترجمة ar حجم: resize؛
+        ترجمة ar المفاتيح_المكبوتة: keysToSwallow؛
+        ترجمة ar عند_بدء_الكبسة: onKeyDown؛
+        ترجمة ar عند_انتهاء_الكبسة: onKeyUp؛
+        ترجمة ar عند_تغير_احتكار_المؤشر: onPointerLockChange؛
+        ترجمة ar عند_تغير_ملء_الشاشة: onFullScreenChange؛
+        ترجمة ar عند_ربط_مقبض: onGamepadConnected؛
+        ترجمة ar عند_فصل_مقبض: onGamepadDisconnected؛
+        ترجمة ar عند_تغير_المسار: onLocationChanged؛
+        ترجمة ar عند_تغير_المرئية: onVisibilityChanged؛
+        ترجمة ar عند_استلام_رسالة: onMessage؛
+        ترجمة ar أرسل_رسالة: postMessage؛
+        ترجمة ar ارسل_رسالة_للمالك: postMessageToParent؛
     }
 
-    عرف مـخزن: لقب Storage؛
+    ترجمة ar مـخزن: Storage؛
     @دمج صنف مـخزن {
-        عرف هات_الطول: لقب getLength؛
-        عرف هات_مفتاحا: لقب getKey؛
-        عرف هات_عنصرا: لقب getItem؛
-        عرف حدد_عنصرا: لقب setItem؛
-        عرف أزل_عنصرا: لقب removeItem؛
-        عرف فرغ: لقب clear؛
+        ترجمة ar هات_الطول: getLength؛
+        ترجمة ar هات_مفتاحا: getKey؛
+        ترجمة ar هات_عنصرا: getItem؛
+        ترجمة ar حدد_عنصرا: setItem؛
+        ترجمة ar أزل_عنصرا: removeItem؛
+        ترجمة ar فرغ: clear؛
     }
 
-    عرف حـمولة_مسار: لقب RoutePayload؛
+    ترجمة ar حـمولة_مسار: RoutePayload؛
     @دمج صنف حـمولة_مسار {
-        عرف المسار_الكامل: لقب fullPath؛
-        عرف المسار: لقب route؛
-        عرف المعطيات: لقب params؛
+        ترجمة ar المسار_الكامل: fullPath؛
+        ترجمة ar المسار: route؛
+        ترجمة ar المعطيات: params؛
     }
 
-    عرف مـوجه: لقب Router؛
+    ترجمة ar مـوجه: Router؛
     @دمج صنف مـوجه {
-        عرف مسار: لقب route؛
-        عرف عند_المسار_المجهول: لقب onUnknownRoute؛
-        عرف أطلق_التوجيه: لقب triggerRoute؛
+        ترجمة ar مسار: route؛
+        ترجمة ar عند_المسار_المجهول: onUnknownRoute؛
+        ترجمة ar أطلق_التوجيه: triggerRoute؛
     }
 
-    عرف أخـطاء: لقب Errors؛
+    ترجمة ar أخـطاء: Errors؛
     @دمج وحدة أخـطاء {
-        عرف _تحميل_صوت_: لقب AUDIO_LOAD؛
-        عرف _تحميل_صورة_: لقب IMAGE_LOAD؛
-        عرف _تحميل_خط_: لقب FONT_LOAD؛
-        عرف _تحميل_بريمج_جافاسكريبت_: لقب JS_SCRIPT_LOAD؛
+        ترجمة ar _تحميل_صوت_: AUDIO_LOAD؛
+        ترجمة ar _تحميل_صورة_: IMAGE_LOAD؛
+        ترجمة ar _تحميل_خط_: FONT_LOAD؛
+        ترجمة ar _تحميل_بريمج_جافاسكريبت_: JS_SCRIPT_LOAD؛
     }
 }

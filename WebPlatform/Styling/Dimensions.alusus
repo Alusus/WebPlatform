@@ -19,8 +19,8 @@
 
 @merge module WebPlatform {
     class Dimensions {
-        def width: Int = 0;
-        def height: Int = 0;
+        var width: Int = 0;
+        var height: Int = 0;
 
         handler this~init() {}
         handler this~init(w: Int, h: Int) {

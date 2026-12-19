@@ -27,7 +27,7 @@
         //-----------
         // Properties
         defineProperty[text, Text, String];
-        defineProperty[ariaHidden, AriaHidden, bool];
+        defineProperty[ariaHidden, AriaHidden, Bool];
         defineProperty[targetId, TargetId, String];
 
         //----------
@@ -71,7 +71,7 @@
             if this.id != DomHandle.NONE {
                 this.updateCommon();
                 setElementAttribute(this.id, "innerText", this.text);
-                if this.ariaHidden == true {
+                if this.ariaHidden {
                    setElementAttribute(this.id, "aria-hidden", "true");
                 }
                 if this.targetId != "" {
@@ -83,18 +83,18 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Text] {
-            return SrdRef[Text].construct();
+        handler this_type(): SRef[Text] {
+            return SRef[Text].construct();
         }
 
-        handler this_type(t: String): SrdRef[Text] {
-            def r: SrdRef[Text];
+        handler this_type(t: String): SRef[Text] {
+            var r: SRef[Text];
             r.alloc()~init(t);
             return r;
         }
 
-        handler this_type(tag: String, text: String): SrdRef[Text] {
-            def r: SrdRef[Text];
+        handler this_type(tag: String, text: String): SRef[Text] {
+            var r: SRef[Text];
             r.alloc()~init(tag, text);
             return r;
         }

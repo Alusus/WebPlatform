@@ -19,7 +19,7 @@
 
 @merge module WebPlatform {
     class RegExp {
-        def resourceId: ArchInt = 0;
+        var resourceId: ArchInt = 0;
 
         handler this~init() {
         }

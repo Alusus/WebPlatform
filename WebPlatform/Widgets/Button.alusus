@@ -65,12 +65,12 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Button] {
-            return SrdRef[Button].construct();
+        handler this_type(): SRef[Button] {
+            return SRef[Button].construct();
         }
 
-        handler this_type(t: String): SrdRef[Button] {
-            def r: SrdRef[Button];
+        handler this_type(t: String): SRef[Button] {
+            var r: SRef[Button];
             r.alloc()~init(t);
             return r;
         }

@@ -45,7 +45,7 @@
     }
 
     class ServerSession {
-        def requestCallbackContext: SrdRef[RequestCallbackContext];
+        var requestCallbackContext: SRef[RequestCallbackContext];
         def httpContext: ptr[Http.Context];
     }
 
@@ -74,35 +74,35 @@
     // Build Functions
 
     func generateUiEndpointsFiles (parent: ref[Core.Ast.Node], uiEndpointsPath: String, optimize: Bool) {
-        def elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
+        var elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
             ast { metadata == "uiEndpoint" },
             parent,
             Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
         );
         def i: Int;
         for i = 0, i < elements.getLength(), ++i {
-            def uriParams: Array[String] = getMetadataParams(elements(i), "uiEndpoint");
+            var uriParams: Array[String] = getMetadataParams(elements(i), "uiEndpoint");
             if uriParams.getLength() < 1 {
                 Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, elements(i));
                 continue;
             }
 
-            def titleParams: Array[String] = getMetadataParams(elements(i), "title");
+            var titleParams: Array[String] = getMetadataParams(elements(i), "title");
             def title: String;
             if titleParams.getLength() >= 1 title = titleParams(0) else title = "Alusus WebPlatform";
 
-            def iconParams: Array[String] = getMetadataParams(elements(i), "icon");
+            var iconParams: Array[String] = getMetadataParams(elements(i), "icon");
             def icon: String;
             if iconParams.getLength() >= 1 icon = iconParams(0);
 
-            def appParams: Array[String] = getMetadataParams(elements(i), "webApp");
+            var appParams: Array[String] = getMetadataParams(elements(i), "webApp");
             def appManifest: String;
             if appParams.getLength() > 0 appManifest = appParams(0);
             def appVersion: String;
             if appParams.getLength() > 1 appVersion = appParams(1) else appVersion = "v1";
 
-            def preCacheFilenames: Array[String] = getMetadataParams(elements(i), "preCache");
-            def dynCacheFilenames: Array[String] = getMetadataParams(elements(i), "dynCache");
+            var preCacheFilenames: Array[String] = getMetadataParams(elements(i), "preCache");
+            var dynCacheFilenames: Array[String] = getMetadataParams(elements(i), "dynCache");
 
             generateUiEndpointFiles(
                 elements(i), uriParams(0), title, icon, appManifest, appVersion, preCacheFilenames, dynCacheFilenames,
@@ -116,7 +116,7 @@
         version: String, preCacheFilenames: Array[String], dynCacheFilenames: Array[String], uiEndpointsPath: String,
         optimize: Bool
     ) {
-        def fnName: String = generateWasm(fn, uiEndpointsPath, optimize);
+        var fnName: String = generateWasm(fn, uiEndpointsPath, optimize);
         if iconFilename != "" {
             def icon: String;
             iconFilename.split("/").{ icon = this(this.getLength() - 1) };
@@ -151,7 +151,7 @@
         wasm.addFlags({ String("--export=malloc"), String("--export=realloc") });
         wasm.optimize = optimize;
         wasm.generate();
-        def fnName: String = Spp.astMgr.getDefinitionName(fn);
+        var fnName: String = Spp.astMgr.getDefinitionName(fn);
         if System.exec(
             webPlatformPath + "Tools/bin/wasm-opt -O --asyncify " + uiEndpointsPath + "_intermediate.wasm -o " +
             uiEndpointsPath + fnName + ".wasm"
@@ -165,8 +165,8 @@
         fnName: String, preCacheFilenames: Array[String], dynCacheFilenames: Array[String], version: String,
         uiEndpointsPath: String
     ) {
-        def workerTemplate: String = Fs.readFile(webPlatformPath + "service-worker.js");
-        def content: String = String.format(
+        var workerTemplate: String = Fs.readFile(webPlatformPath + "service-worker.js");
+        var content: String = String.format(
             workerTemplate,
             createJsStringArray(preCacheFilenames).buf,
             createJsStringArray(dynCacheFilenames).buf,
@@ -179,7 +179,7 @@
     }
 
     func createJsStringArray(strs: Array[String]): String {
-        def result: String = "[";
+        var result: String = "[";
         def i: Int;
         for i = 0, i < strs.getLength(), ++i {
             if i != 0 result += ",\n";
@@ -192,7 +192,7 @@
     }
 
     func generateHtml(fnName: String, title: String, icon: String, webApp: Bool, uiEndpointsPath: String) {
-        def htmlTemplate: String = Fs.readFile(webPlatformPath + "wasm.html");
+        var htmlTemplate: String = Fs.readFile(webPlatformPath + "wasm.html");
         def extraHeaders: String;
         if icon != "" extraHeaders += String.format("<link rel=\"icon\" href=\"/%s\" />", icon.buf);
         def extraScript: String;
@@ -200,7 +200,7 @@
             extraHeaders += String.format("<link rel=\"manifest\" href=\"/%s-manifest.json\" />", fnName.buf);
             extraScript += String.format("initializeWebApp(\"/%s-service-worker.js\", \"/\");", fnName.buf);
         }
-        def content: String = String.format(
+        var content: String = String.format(
             htmlTemplate, title.buf, extraHeaders.buf, extraScript.buf, String.format("/%s.wasm", fnName.buf).buf
         );
         Fs.createFile(uiEndpointsPath + fnName + ".html", content.buf, content.getLength());
@@ -216,7 +216,7 @@
         modulesRef: ref[Core.Ast.Node], mainAssetsPath: String, uiEndpointsPath: String, optimize: Bool
     ) {
         prepareMainAssets(mainAssetsPath);
-        def modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef);
+        var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef);
         if modules.getLength() == 0 {
             System.fail(1, "Invalid module argument for buildUiEndpoints.");
         }
@@ -227,25 +227,25 @@
     // Code Generation
 
     func generateUiEndpointsInitialization (modulesRef: ref[Core.Ast.Node]) {
-        def modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef);
+        var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef);
         if modules.getLength() == 0 {
             Spp.buildMgr.raiseBuildNotice("SPPA1002", 1, modulesRef);
         }
         def j: Int;
         for j = 0, j < modules.getLength(), ++j {
-            def elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
+            var elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
                 ast { metadata == "uiEndpoint" },
                 modules(j),
                 Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
             );
             def i: Int;
             for i = 0, i < elements.getLength(), ++i {
-                def uriParams: Array[String] = getMetadataParams(elements(i), "uiEndpoint");
+                var uriParams: Array[String] = getMetadataParams(elements(i), "uiEndpoint");
                 if uriParams.getLength() < 1 {
                     Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, elements(i));
                     continue;
                 }
-                def fnName: String = Spp.astMgr.getDefinitionName(elements(i));
+                var fnName: String = Spp.astMgr.getDefinitionName(elements(i));
                 Spp.astMgr.insertAst(
                     (ast requestCallbackContext.uiEndpoints.add(StaticRoute(String(uri), String(path)))),
                     AstTemplateMap()
@@ -257,10 +257,10 @@
     }
 
     func generateBeEndpointsCalls (parent: ref[Core.Ast.Node]) {
-        def elements : Array[ref[Core.Ast.Node]] = findBeEndpointFunctions(parent);
+        var elements : Array[ref[Core.Ast.Node]] = findBeEndpointFunctions(parent);
         def i: Int;
         for i = 0, i < elements.getLength(), ++i {
-            def endpointParams: Array[String] = getMetadataParams(elements(i), "beEndpoint");
+            var endpointParams: Array[String] = getMetadataParams(elements(i), "beEndpoint");
             if endpointParams.getLength() < 2 {
                 Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, elements(i));
                 continue;
@@ -281,7 +281,7 @@
     }
 
     func generateAssetRoutesInitialization (modulesRef: ref[Core.Ast.Node]) {
-        def assetRoutes: Array[StaticRoute] = getAssetsRoutesFromModules(modulesRef);
+        var assetRoutes: Array[StaticRoute] = getAssetsRoutesFromModules(modulesRef);
         def i: Int;
         for i = 0, i < assetRoutes.getLength(), ++i {
             Spp.astMgr.insertAst(
@@ -297,14 +297,14 @@
     }
 
     func generateWebSocketEndpointChecks (parent: ref[Core.Ast.Node]) {
-        def classElements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
+        var classElements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
             ast { metadata == "wsRoute" },
             parent,
             Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
         );
         def i: Int;
         for i = 0, i < classElements.getLength(), ++i {
-            def wsRouteParam: Array[String] = getMetadataParams(classElements(i), "wsRoute");
+            var wsRouteParam: Array[String] = getMetadataParams(classElements(i), "wsRoute");
             if wsRouteParam.getLength() != 1 {
                 Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, classElements(i));
                 continue;
@@ -322,12 +322,12 @@
     }
 
     function generateWebSocketRegistrations (modulesRef: ref[Core.Ast.Node]) {
-        def webSocketClasses: Array[ref[Core.Ast.Node]] =
+        var webSocketClasses: Array[ref[Core.Ast.Node]] =
             findWsRouteTypes(modulesRef);
 
         def i : Int;
         for i = 0, i < webSocketClasses.getLength(), i++ {
-            def params : Array[String] = getMetadataParams(webSocketClasses(i) , "wsRoute");
+            var params : Array[String] = getMetadataParams(webSocketClasses(i) , "wsRoute");
 
             if (params.getLength() != 1) {
                 Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, webSocketClasses(i));
@@ -357,13 +357,13 @@
 
     func getAssetsRoutesFromModules (modulesRef: ref[Core.Ast.Node]): Array[StaticRoute] {
         def result: Array[StaticRoute];
-        def modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef);
+        var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef);
         if modules.getLength() == 0 {
             Spp.buildMgr.raiseBuildNotice("SPPA1002", 1, modulesRef);
         }
         def j: Int;
         for j = 0, j < modules.getLength(), ++j {
-            def elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
+            var elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
                 ast { metadata == "assetsRoute" },
                 modules(j),
                 Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
@@ -376,7 +376,7 @@
                 if srcPath == "" continue;
 
                 def uri: String;
-                def params: Array[String] = getMetadataParams(elements(i), "assetsRoute");
+                var params: Array[String] = getMetadataParams(elements(i), "assetsRoute");
                 if params.getLength() == 1 {
                     uri = params(0);
                 } else {
@@ -433,7 +433,7 @@
         options.add(0);
 
         // Prepare the context.
-        def requestCallbackContext: SrdRef[RequestCallbackContext];
+        var requestCallbackContext: SRef[RequestCallbackContext];
         requestCallbackContext.construct();
         requestCallbackContext.mainAssetsPath = mainAssetsPath;
         requestCallbackContext.uiEndpointsPath = uiEndpointsPath;
@@ -444,17 +444,17 @@
         };
 
         // Start the HTTP server.
-        def httpContext: ptr[Http.Context] = Http.startServer(
+        var httpContext: ptr[Http.Context] = Http.startServer(
             requestCallback[modulesRef]~ptr, requestCallbackContext.obj~ptr, options
         );
         if httpContext == 0 return 0;
 
-        def session: ptr[ServerSession] = Memory.alloc(ServerSession~size)~cast[ptr[ServerSession]];
+        var session: ptr[ServerSession] = Memory.alloc(ServerSession~size)~cast[ptr[ServerSession]];
         session~cnt~init();
         session~cnt.requestCallbackContext = requestCallbackContext;
         session~cnt.httpContext = httpContext;
         preprocess {
-            def modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
+            var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
             if modules.getLength() == 0 {
                 Spp.buildMgr.raiseBuildNotice("SPPA1002", 1, modulesRef~ast);
             }
@@ -481,7 +481,7 @@
     func runServer [modulesRef: ast_ref = Root] (
         mainAssetsPath: String, uiEndpointsPath: String, options: Array[CharsPtr], useSrcAssetsPath: Bool
     ) {
-        def session: ptr[ServerSession] = startServer[modulesRef](
+        var session: ptr[ServerSession] = startServer[modulesRef](
             mainAssetsPath, uiEndpointsPath, options, useSrcAssetsPath
         );
         if session == 0 {
@@ -508,11 +508,11 @@
     }
 
     func requestCallback [modulesRef: ast_ref = Root] (connection: ptr[Http.Connection]): Int {
-        def requestInfo: ptr[Http.RequestInfo] = Http.getRequestInfo(connection);
+        var requestInfo: ptr[Http.RequestInfo] = Http.getRequestInfo(connection);
         def context: ref[RequestCallbackContext];
         context~ptr = requestInfo~cnt.userData~cast[ptr[RequestCallbackContext]];
-        def uri: ptr[array[Char]] = requestInfo~cnt.localUri;
-        def method: ptr[array[Char]] = requestInfo~cnt.requestMethod;
+        var uri: ptr[array[Char]] = requestInfo~cnt.localUri;
+        var method: ptr[array[Char]] = requestInfo~cnt.requestMethod;
 
         // `uri` should not contain unsafe parts like .. because requestInfo.localUri is cleaned
         // internally by the Http library. If we don't have uri we'll just return 0 and let
@@ -520,7 +520,7 @@
         if uri == 0 return 0;
 
         preprocess {
-            def modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
+            var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
             if modules.getLength() == 0 {
                 Spp.buildMgr.raiseBuildNotice("SPPA1002", 1, modulesRef~ast);
             }
@@ -538,7 +538,7 @@
             }
 
             if !String.isEqual(uri, "/") {
-                def fileName: String = context.uiEndpointsPath + uri;
+                var fileName: String = context.uiEndpointsPath + uri;
                 if Fs.exists(fileName) {
                     Http.sendFile(connection, fileName);
                     return 1;
@@ -547,13 +547,13 @@
 
             def i: Int;
             for i = 0, i < context.assetRoutes.getLength(), ++i {
-                if String.find(uri, context.assetRoutes(i).uri) == uri {
+                if String.find(uri, context.assetRoutes(i).uri)~cast[ArchInt] == uri~cast[ArchInt] {
                     // We'll avoid String assignment here because it's not thread safe, so we'll just capture
                     // a reference to it instead.
                     def assetsPath: ref[String];
                     if context.useSrcAssetsPath assetsPath~no_deref = context.assetRoutes(i).srcPath
                     else assetsPath~no_deref = context.assetRoutes(i).buildPath;
-                    def fileName: String = assetsPath + (uri + context.assetRoutes(i).uri.getLength());
+                    var fileName: String = assetsPath + (uri + context.assetRoutes(i).uri.getLength());
                     if Fs.exists(fileName) and not isDir(fileName)  {
                         Http.sendFile(connection, fileName);
                         return 1;
@@ -562,7 +562,7 @@
             }
 
             for i = 0, i < context.uiEndpoints.getLength(), ++i {
-                def len: ArchInt = context.uiEndpoints(i).uri.getLength();
+                var len: ArchInt = context.uiEndpoints(i).uri.getLength();
                 if context.uiEndpoints(i).uri == uri or (
                     len > 0 and context.uiEndpoints(i).uri(len - 1) == '*' and
                     String.compare(context.uiEndpoints(i).uri, uri, len - 1) == 0
@@ -627,10 +627,10 @@
         return false;
     }
 
-    func constructElementFullReference (element: ref[Core.Ast.Node]): SrdRef[Core.Ast.Node] {
-        return Core.Basic.newSrdObj[Core.Ast.Passage].{
+    func constructElementFullReference (element: ref[Core.Ast.Node]): SRef[Core.Ast.Node] {
+        return Core.Basic.newSObj[Core.Ast.Passage].{
             Core.Basic.BindingOf[this].setMember("target", element);
-        }~cast[SrdRef[Core.Ast.Node]];
+        }~cast[SRef[Core.Ast.Node]];
     }
 
     func getMetadataParams (element: ref[Core.Ast.Node], name: CharsPtr): Array[String] {
@@ -668,7 +668,7 @@
             }
         } else {
             def node: ref[Core.Ast.Node](castRef[astRef, Core.Ast.Node]);
-            def elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
+            var elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
                 node, node.owner, Spp.SeekerFlags.SKIP_CHILDREN
             );
             def j: Int;
@@ -704,7 +704,7 @@
                         if srcPath(0) == '$' {
                             // If the path starts with $ we'll replace the $ with the path of the source file
                             // instead of having the path absolute or relative to the current working dir.
-                            def sourceFilePath: String = Spp.astMgr.getSourceDirectoryForElement(element);
+                            var sourceFilePath: String = Spp.astMgr.getSourceDirectoryForElement(element);
                             srcPath = sourceFilePath + (srcPath.buf + 1);
                         }
                         buildPath = strLiteral2.value.value;

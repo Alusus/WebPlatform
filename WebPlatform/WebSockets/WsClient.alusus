@@ -51,7 +51,7 @@
     class WsClient {
         def socketId: ArchInt(0);
         def handlerId: ArchInt(0);
-        def connected: Bool = false;
+        var connected: Bool = false;
 
         def openCallback: closure();
         def messageCallback: closure(ref[WsMessageInfo]);
@@ -60,16 +60,16 @@
 
         // Creation function that mirrors `new WebSocket(url)`,
         // throwing and leaving you with no reference at all on construction
-        // failure. Returns an empty (isNull() == true) SrdRef if the
+        // failure. Returns an empty (isNull() == true) SRef if the
         // underlying browser constructor rejects synchronously (bad URL,
         // malformed protocols); a live, already-connecting instance otherwise.
-        func create(url: CharsPtr, protocols: CharsPtr): SrdRef[WsClient] {
-            def ws: SrdRef[WsClient];
+        func create(url: CharsPtr, protocols: CharsPtr): SRef[WsClient] {
+            var ws: SRef[WsClient];
             ws.construct();
             if not ws.connect(url, protocols) ws.release();
             return ws;
         }
-        func create(url: CharsPtr): SrdRef[WsClient] {
+        func create(url: CharsPtr): SRef[WsClient] {
             return WsClient.create(url, "");
         }
 
@@ -84,8 +84,8 @@
         handler this.connect(url: CharsPtr, protocols: CharsPtr): Bool {
             if this.connected return true;
             this.handlerId = createWebSocket(url, protocols, this.socketId, closure (json: Json) {
-                def eventName: String = json("eventName");
-                def data: Json = json("eventData");
+                var eventName: String = json("eventName");
+                var data: Json = json("eventData");
                 if eventName == "websocketOpen" {
                     this.connected = true;
                     this.onOpen();

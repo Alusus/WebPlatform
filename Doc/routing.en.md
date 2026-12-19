@@ -101,7 +101,7 @@ The following is an example using `RoutingStack`:
 ```
 class ArticleView {
     @injection def component: Component;
-    def articleView: SrdRef[Article];
+    var articleView: SRef[Article];
 
     handler this~init() {
         def self: ref[this_type](this);
@@ -116,7 +116,7 @@ class ArticleView {
                 createSlideStackTransition(0.5, true, true)
             );
             // the first route represent an article
-            route(String("^/three")) = closure(RoutePayload): SrdRef[Widget] {
+            route(String("^/three")) = closure(RoutePayload): SRef[Widget] {
                 // notice how we create the article each time
                 // this will make the article to takes its value from a variable
                 // we alter when editing the article.
@@ -125,7 +125,7 @@ class ArticleView {
                 return self.articleView;
             };
             // the second route for editing an article
-            route(String("^/three/edit")) = closure(RoutePayload): SrdRef[Widget] {
+            route(String("^/three/edit")) = closure(RoutePayload): SRef[Widget] {
                 // this is a component to edit the article (we don't need to know about it to understand the example)
                 return ArticleEditor(article).{
                     // when the article changed, we should update the variables that stores the information
@@ -142,8 +142,8 @@ class ArticleView {
         };
     }
 
-    handler this_type(): SrdRef[ArticleView] {
-        return SrdRef[ArticleView].construct();
+    handler this_type(): SRef[ArticleView] {
+        return SRef[ArticleView].construct();
     }
 }
 ```

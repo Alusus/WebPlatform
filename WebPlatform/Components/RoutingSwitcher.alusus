@@ -26,13 +26,13 @@
 
         // Member Variables
 
-        def RouteCallback: alias closure(RoutePayload): SrdRef[Widget];
-        def locationChangedHandler: closure (ref[Window], ref[Int]) = closure (ref[Window], ref[Int]) {
+        def RouteCallback: alias closure(RoutePayload): SRef[Widget];
+        var locationChangedHandler: closure (ref[Window], ref[Int]) = closure (ref[Window], ref[Int]) {
             this.triggerRoute();
         };
         def routes: Map[String, RouteCallback];
         def onUnknownRoute: closure(ref[RoutingSwitcher], RoutePayload);
-        def currentRouteIndex: Int = -1;
+        var currentRouteIndex: Int = -1;
 
         // Initialization
 
@@ -49,7 +49,7 @@
         handler this.route(r: String): ref[RouteCallback] return this.routes(r);
         handler this.route(r: CharsPtr): ref[RouteCallback] return this.routes(String(r));
         handler [r: string, t: type] this.route() {
-            this.route(String(r)) = closure(RoutePayload): SrdRef[Widget] {
+            this.route(String(r)) = closure(RoutePayload): SRef[Widget] {
                 return t();
             };
         }
@@ -63,7 +63,7 @@
 
         handler this.triggerRoute() {
             def payload: RoutePayload;
-            def pos: Int = this.determineCurrentRouteIndex(payload);
+            var pos: Int = this.determineCurrentRouteIndex(payload);
             if pos >= 0 {
                 if pos > this.currentRouteIndex this.switchTo(this.routes.valAt(pos)(payload), String("forward"))
                 else if pos < this.currentRouteIndex this.switchTo(this.routes.valAt(pos)(payload), String("backward"));
@@ -78,7 +78,7 @@
                 return;
             }
             def payload: RoutePayload;
-            def pos: Int = this.determineCurrentRouteIndex(payload);
+            var pos: Int = this.determineCurrentRouteIndex(payload);
             if pos == -1 pos = 0;
             this.switchTo(this.routes.valAt(pos)(payload));
             this.currentRouteIndex = pos;
@@ -93,7 +93,7 @@
             payload.fullPath = Window.instance.locationPath;
             def i: Int;
             for i = 0, i < this.routes.getLength(), ++i {
-                def result: Array[String] = matchRegex(payload.fullPath, this.routes.keyAt(i));
+                var result: Array[String] = matchRegex(payload.fullPath, this.routes.keyAt(i));
                 if result.getLength() > 0 {
                     payload.route = result(0);
                     result.remove(0);
@@ -108,12 +108,12 @@
 
         // Class Handlers
 
-        handler this_type(): SrdRef[RoutingSwitcher] {
-            return SrdRef[RoutingSwitcher].construct();
+        handler this_type(): SRef[RoutingSwitcher] {
+            return SRef[RoutingSwitcher].construct();
         }
 
-        handler this_type(r: String): SrdRef[RoutingSwitcher] {
-            return SrdRef[RoutingSwitcher]().{ alloc()~init(r) };
+        handler this_type(r: String): SRef[RoutingSwitcher] {
+            return SRef[RoutingSwitcher]().{ alloc()~init(r) };
         }
     }
 }

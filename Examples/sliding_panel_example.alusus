@@ -1,6 +1,6 @@
 import "Srl/Console";
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -15,10 +15,10 @@ use WebPlatform;
 @uiEndpoint["/"]
 @title["WebPlatform Example - SlidingPanel"]
 func main {
-    def panelLeft: SrdRef[SlidingPanel];
-    def panelRight: SrdRef[SlidingPanel];
-    def panelTop: SrdRef[SlidingPanel];
-    def panelBottom: SrdRef[SlidingPanel];
+    var panelLeft: SRef[SlidingPanel];
+    var panelRight: SRef[SlidingPanel];
+    var panelTop: SRef[SlidingPanel];
+    var panelBottom: SRef[SlidingPanel];
 
     // Build the main view
     Window.instance.style.{

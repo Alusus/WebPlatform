@@ -28,9 +28,9 @@
             return _instance;
         }
 
-        def _style: SrdRef[StyleSet];
-        def id: ArchInt = DomHandle.WINDOW;
-        def view: SrdRef[Widget];
+        var _style: SRef[StyleSet];
+        var id: ArchInt = DomHandle.WINDOW;
+        var view: SRef[Widget];
         def keysToSwallow: String;
         def sessionStorage: Storage(0);
         def localStorage: Storage(1);
@@ -95,28 +95,28 @@
         // Events
 
         def onKeyDown: DomEventSignal[Window, String];
-        def onKeyDownId: ArchInt = -1;
+        var onKeyDownId: ArchInt = -1;
         def onKeyUp: DomEventSignal[Window, String];
-        def onKeyUpId: ArchInt = -1;
+        var onKeyUpId: ArchInt = -1;
         def onPointerLockChange: DomEventSignal[Window, Bool];
-        def onPointerLockChangeId: ArchInt = -1;
+        var onPointerLockChangeId: ArchInt = -1;
         def onFullScreenChange: DomEventSignal[Window, Bool];
-        def onFullScreenChangeId: ArchInt = -1;
+        var onFullScreenChangeId: ArchInt = -1;
         def onGamepadConnected: DomEventSignal[Window, String];
-        def onGamepadConnectedId: ArchInt = -1;
+        var onGamepadConnectedId: ArchInt = -1;
         def onGamepadDisconnected: DomEventSignal[Window, String];
-        def onGamepadDisconnectedId: ArchInt = -1;
+        var onGamepadDisconnectedId: ArchInt = -1;
         def onLocationChanged: DomEventSignal[Window, Int];
-        def onLocationChangedId: ArchInt = -1;
+        var onLocationChangedId: ArchInt = -1;
         def onVisibilityChanged: DomEventSignal[Window, Int];
-        def onVisibilityChangedId: ArchInt = -1;
+        var onVisibilityChangedId: ArchInt = -1;
         def onMessage: DomEventSignal[Window, Json];
-        def onMessageId: ArchInt = -1;
+        var onMessageId: ArchInt = -1;
 
         //---------
         // Handlers
 
-        handler this.style: SrdRef[StyleSet] {
+        handler this.style: SRef[StyleSet] {
             if this._style.isNull() {
                 this._style = StyleSet();
                 this._style.selector = "body";
@@ -128,7 +128,7 @@
             return this._style;
         }
 
-        handler this.setView(v: SrdRef[Widget]) {
+        handler this.setView(v: SRef[Widget]) {
             this.unsetView();
             this.view = v;
             this.view.build(DomHandle.BODY, DomHandle.NONE);
@@ -164,7 +164,7 @@
         }
 
         handler this.getQueryParam (paramName: CharsPtr): String {
-            def val: CharsPtr = WebPlatform.getQueryParam(paramName)~cast[CharsPtr];
+            var val: CharsPtr = WebPlatform.getQueryParam(paramName)~cast[CharsPtr];
             if val == 0 return String() else return String(val);
         }
 

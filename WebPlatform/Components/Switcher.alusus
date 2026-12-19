@@ -25,10 +25,10 @@
     class Switcher {
         @injection def component: Component;
         @shared def transitionUniqueCounter: Int(0);
-        def transitionUniqueSuffix: Int = ++transitionUniqueCounter;
-        def innerView: SrdRef[Box];
-        def transitionView: SrdRef[Box];
-        def transitionTimeout: ArchInt = 0;
+        var transitionUniqueSuffix: Int = ++transitionUniqueCounter;
+        var innerView: SRef[Box];
+        var transitionView: SRef[Box];
+        var transitionTimeout: ArchInt = 0;
         def transitionDurations: Map[String, Int];
         def shouldPreserveChild: closure (child: ref[Widget]): Bool;
 
@@ -61,7 +61,7 @@
         handler this~init() {
         }
 
-        handler this~init(child: SrdRef[Widget]) {
+        handler this~init(child: SRef[Widget]) {
             this.innerView.addChildren({ child });
         }
 
@@ -72,11 +72,11 @@
             this.style(String(">") + name + "_incoming") = transition.incomingViewStyle;
         }
 
-        handler this.switchTo(child: SrdRef[Widget]) {
+        handler this.switchTo(child: SRef[Widget]) {
             this.switchTo(child, String());
         }
 
-        handler this.switchTo(child: SrdRef[Widget], transitionName: String) {
+        handler this.switchTo(child: SRef[Widget], transitionName: String) {
             if transitionName != "" transitionName += this.transitionUniqueSuffix;
             if this.transitionDurations.findPos(transitionName) == -1 transitionName = "";
 
@@ -90,7 +90,7 @@
                     if children(i).obj~cast[ref[Box]].children(0).obj~ptr == child.obj~ptr {
                         if transitionName != "" children(i).className = transitionName + "_incoming switcherview"
                         else children(i).className = String("switcherview");
-                        this.transitionView = castSrdRef[children(i), Box];
+                        this.transitionView = castSRef[children(i), Box];
                         break;
                     }
                 }
@@ -132,11 +132,11 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Switcher] {
-            return SrdRef[Switcher].construct();
+        handler this_type(): SRef[Switcher] {
+            return SRef[Switcher].construct();
         }
-        handler this_type(child: temp_ref[SrdRef[Widget]]): SrdRef[Switcher] {
-            return SrdRef[Switcher]().{ alloc()~init(child) };
+        handler this_type(child: temp_ref[SRef[Widget]]): SRef[Switcher] {
+            return SRef[Switcher]().{ alloc()~init(child) };
         }
     }
 
@@ -161,8 +161,8 @@
     // Default Transitions
 
     func createSlideSwitcherTransition (duration: Float, vertical: Bool, backward: Bool): SwitcherTransition {
-        def currentEnd: SrdRef[Length];
-        def incomingStart: SrdRef[Length];
+        var currentEnd: SRef[Length];
+        var incomingStart: SRef[Length];
         if backward {
             currentEnd = Length.percent(100);
             incomingStart = Length.percent(-100);

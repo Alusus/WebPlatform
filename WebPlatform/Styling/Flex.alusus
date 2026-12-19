@@ -21,7 +21,7 @@
     class Flex {
         def grow: Float;
         def shrink: Float;
-        def basis: SrdRef[Length];
+        var basis: SRef[Length];
 
         handler this~init() {}
         handler this~init(g: Float) {
@@ -32,12 +32,12 @@
             this.grow = g;
             this.shrink = s;
         }
-        handler this~init(g: Float, b: SrdRef[Length]) {
+        handler this~init(g: Float, b: SRef[Length]) {
             this.grow = g;
             this.shrink = -1;
             this.basis = b;
         }
-        handler this~init(g: Float, s: Float, b: SrdRef[Length]) {
+        handler this~init(g: Float, s: Float, b: SRef[Length]) {
             this.grow = g;
             this.shrink = s;
             this.basis = b;

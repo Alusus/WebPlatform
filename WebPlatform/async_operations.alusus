@@ -21,14 +21,14 @@
     function sendRequest (
         method: ptr[Char], uri: ptr[Char], headers: ptr[Char], body: ptr[Char], timeoutInMs: Int, cb: closure (Json)
     ): ArchInt {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         return _sendRequest(method, uri, headers, body, timeoutInMs, eventHandlers(index).id);
     }
 
     function sendRequest (
         method: ptr[Char], uri: ptr[Char], headers: ptr[Char], body: ptr[Char], timeoutInMs: Int
-    ): SrdRef[Promise[Json]] {
-        def p: SrdRef[Promise[Json]] = Promise[Json].new();
+    ): SRef[Promise[Json]] {
+        var p: SRef[Promise[Json]] = Promise[Json].new();
         sendRequest(method, uri, headers, body, timeoutInMs, closure (json: Json) {
             p.resolve(json);
         });
@@ -38,7 +38,7 @@
     function createWebSocket (
         url: ptr[Char], protocols: ptr[Char], socketId: ref[ArchInt], cb: closure (Json)
     ): ArchInt {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         socketId = _createWebSocket(url, protocols, eventHandlers(index).id);
         if socketId == 0 {
             // Synchronous construction failure (invalid URL, bad protocols,
@@ -50,76 +50,76 @@
             eventHandlers.remove(index);
             return 0;
         }
-        eventHandlers(index).info = castSrdRef[SrdRef[ArchInt].construct().{ obj = socketId }, Void];
+        eventHandlers(index).info = castSRef[SRef[ArchInt].construct().{ obj = socketId }, Void];
         return eventHandlers(index).id;
     }
 
     function deleteWebSocket (id: ArchInt) {
-        def i: ArchInt = findEventHandlerIndex(id);
+        var i: ArchInt = findEventHandlerIndex(id);
         if i == -1 return;
-        def socketInfo: SrdRef[ArchInt] = castSrdRef[eventHandlers(i).info, ArchInt];
+        var socketInfo: SRef[ArchInt] = castSRef[eventHandlers(i).info, ArchInt];
         _deleteWebSocket(socketInfo.obj);
         eventHandlers.remove(i);
     }
 
     function startTimer (duration: Word, cb: closure (Json)): ArchInt {
-        def index: ArchInt = addEventHandler(cb);
-        def timerInfo: SrdRef[Word];
+        var index: ArchInt = addEventHandler(cb);
+        var timerInfo: SRef[Word];
         timerInfo.construct();
         timerInfo.obj = _startTimer(duration, eventHandlers(index).id);
-        eventHandlers(index).info = castSrdRef[timerInfo, Void];
+        eventHandlers(index).info = castSRef[timerInfo, Void];
         return eventHandlers(index).id;
     }
 
     function stopTimer (id: ArchInt) {
-        def i: ArchInt = findEventHandlerIndex(id);
+        var i: ArchInt = findEventHandlerIndex(id);
         if i == -1 return;
-        def timerInfo: SrdRef[Word] = castSrdRef[eventHandlers(i).info, Word];
+        var timerInfo: SRef[Word] = castSRef[eventHandlers(i).info, Word];
         _stopTimer(timerInfo.obj);
         eventHandlers.remove(i);
     }
 
     function setTimeout (duration: Word, cb: closure (Json)): ArchInt {
-        def index: ArchInt = addEventHandler(cb);
-        def timeoutInfo: SrdRef[Word];
+        var index: ArchInt = addEventHandler(cb);
+        var timeoutInfo: SRef[Word];
         timeoutInfo.construct();
         timeoutInfo.obj = _setTimeout(duration, eventHandlers(index).id);
-        eventHandlers(index).info = castSrdRef[timeoutInfo, Void];
+        eventHandlers(index).info = castSRef[timeoutInfo, Void];
         return eventHandlers(index).id;
     }
 
     function cancelTimeout (id: ArchInt) {
-        def i: ArchInt = findEventHandlerIndex(id);
+        var i: ArchInt = findEventHandlerIndex(id);
         if i == -1 return;
-        def timeoutInfo: SrdRef[Word] = castSrdRef[eventHandlers(i).info, Word];
+        var timeoutInfo: SRef[Word] = castSRef[eventHandlers(i).info, Word];
         _cancelTimeout(timeoutInfo.obj);
         eventHandlers.remove(i);
     }
 
     function loadImage (url: ptr[Char], cb: closure (Json)) {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         _loadImage(url, eventHandlers(index).id);
     }
 
     function createImageResourceFromCanvasResource (canvasId: ArchInt, cb: closure (Json)) {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         _createImageResourceFromCanvasResource(canvasId, eventHandlers(index).id);
     }
 
     function loadAudio (url: ptr[Char], cb: closure (Json)) {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         _loadAudio(url, eventHandlers(index).id);
     }
 
     function loadFont (fontName: ptr[Char], url: ptr[Char], cb: closure (Json)) {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         _loadFont(fontName, url, eventHandlers(index).id);
     }
 
-    function loadFont (fontName: ptr[Char], url: ptr[Char]): SrdRef[Promise[Int]] {
-        def p: SrdRef[Promise[Int]] = Promise[Int].new();
+    function loadFont (fontName: ptr[Char], url: ptr[Char]): SRef[Promise[Int]] {
+        var p: SRef[Promise[Int]] = Promise[Int].new();
         loadFont(fontName, url, closure (json: Json) {
-            def data: Json = json("eventData");
+            var data: Json = json("eventData");
             if data("success") p.resolve(0)
             else p.reject(GenericError.new(Errors.FONT_LOAD, "Loading failed"));
         });
@@ -127,14 +127,14 @@
     }
 
     function loadJsScript (url: ptr[Char], cb: closure (Json)) {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         _loadJsScript(url, eventHandlers(index).id);
     }
 
-    function loadJsScript (url: ptr[Char]): SrdRef[Promise[Int]] {
-        def p: SrdRef[Promise[Int]] = Promise[Int].new();
+    function loadJsScript (url: ptr[Char]): SRef[Promise[Int]] {
+        var p: SRef[Promise[Int]] = Promise[Int].new();
         loadJsScript(url, closure (json: Json) {
-            def data: Json = json("eventData");
+            var data: Json = json("eventData");
             if data("success") p.resolve(0)
             else p.reject(GenericError.new(Errors.JS_SCRIPT_LOAD, "Loading failed"));
         });
@@ -142,12 +142,12 @@
     }
 
     function callCustomAsyncJsFn (fnName: ptr[Char], arg: ptr[Char], cb: closure (Json)) {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         _callCustomAsyncJsFn(fnName, arg, eventHandlers(index).id);
     }
 
-    function callCustomAsyncJsFn (fnName: ptr[Char], arg: ptr[Char]): SrdRef[Promise[String]] {
-        def p: SrdRef[Promise[String]] = Promise[String].new();
+    function callCustomAsyncJsFn (fnName: ptr[Char], arg: ptr[Char]): SRef[Promise[String]] {
+        var p: SRef[Promise[String]] = Promise[String].new();
         callCustomAsyncJsFn(fnName, arg, closure (json: Json) {
             p.resolve(json("eventData")("result"));
         });
@@ -155,12 +155,12 @@
     }
 
     function requestWakeLock(cb: closure (Json)) {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         _requestWakeLock(eventHandlers(index).id);
     }
 
-    function requestWakeLock(): SrdRef[Promise[Bool]] {
-        def p: SrdRef[Promise[Bool]] = Promise[Bool].new();
+    function requestWakeLock(): SRef[Promise[Bool]] {
+        var p: SRef[Promise[Bool]] = Promise[Bool].new();
         requestWakeLock(closure (json: Json) {
             p.resolve(json("eventData")("result"));
         });
@@ -168,12 +168,12 @@
     }
 
     function exitWakeLock(cb: closure (Json)) {
-        def index: ArchInt = addEventHandler(cb);
+        var index: ArchInt = addEventHandler(cb);
         _exitWakeLock(eventHandlers(index).id);
     }
 
-    function exitWakeLock(): SrdRef[Promise[Bool]] {
-        def p: SrdRef[Promise[Bool]] = Promise[Bool].new();
+    function exitWakeLock(): SRef[Promise[Bool]] {
+        var p: SRef[Promise[Bool]] = Promise[Bool].new();
         exitWakeLock(closure (json: Json) {
             p.resolve(json("eventData")("result"));
         });

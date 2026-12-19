@@ -11,7 +11,7 @@
 ```
 import "Build";
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -27,7 +27,7 @@ def messages: Array[String];  // an array to store the messages
 func postMessages (conn: ptr[Http.Connection]) {
     def postData: array[Char, 1024];
     // retrieve the sent information and store it in the buffer
-    def postDataSize: Int = Http.read(conn, postData~ptr, postData~size);
+    var postDataSize: Int = Http.read(conn, postData~ptr, postData~size);
     // in case of exceeding max number of messages delete the oldest
     if messages.getLength() >= MAX_MESSAGES messages.remove(0);
     // add the new message
@@ -40,7 +40,7 @@ func postMessages (conn: ptr[Http.Connection]) {
 @beEndpoint["GET", "/messages"]
 func getMessages (conn: ptr[Http.Connection]) {
     // concatenate messages with a line break between them
-    def response: String = String.merge(messages, "<br>");
+    var response: String = String.merge(messages, "<br>");
     // add required headers
     Http.print(conn, "HTTP/1.1 200 Ok\r\n");
     Http.print(conn, "Content-Type: text/plain\r\n");
@@ -116,8 +116,8 @@ class MenuButton {
         };
     }
 
-    handler this_type(link: String, label: String, icon: String): SrdRef[MenuButton] {
-        return SrdRef[MenuButton]().{ alloc()~init(link, label, icon) };
+    handler this_type(link: String, label: String, icon: String): SRef[MenuButton] {
+        return SRef[MenuButton]().{ alloc()~init(link, label, icon) };
     }
 }
 
@@ -192,8 +192,8 @@ class Header {
         };
     }
 
-    handler this_type(): SrdRef[Header] {
-        return SrdRef[Header].construct();
+    handler this_type(): SRef[Header] {
+        return SRef[Header].construct();
     }
 }
 
@@ -204,14 +204,14 @@ class TextEntry {
     // a closure to handle new input
     def onNewEntry: closure (String);
     // a text input widget
-    def textInput: SrdRef[TextInput];
+    var textInput: SRef[TextInput];
 
-    handler this.width = SrdRef[Length] {
+    handler this.width = SRef[Length] {
         this.view.style.width = value;
         return value;
     }
 
-    handler this.height = SrdRef[Length] {
+    handler this.height = SRef[Length] {
         this.view.style.height = value;
         return value;
     }
@@ -246,7 +246,7 @@ class TextEntry {
                     // also, the text input will be cleared to be ready for next input
                     onKeyUp.connect(closure (widget: ref[TextInput], payload: ref[String]) {
                         if payload == "Shift+Enter" {
-                            def newData: String = String("- ") + encodeHtml(widget.getText()).trim();
+                            var newData: String = String("- ") + encodeHtml(widget.getText()).trim();
                             widget.setText(String());
                             if not self.onNewEntry.isNull() self.onNewEntry(newData);
                         }
@@ -263,7 +263,7 @@ class TextEntry {
                     // connect click signal with a closure that call `onNewEntry` with the new text
                     // also, the text input will be cleared to be ready for next input
                     onClick.connect(closure (widget: ref[Widget], payload: ref[Int]) {
-                        def newData: String = String("- ") + encodeHtml(self.textInput.getText()).trim();
+                        var newData: String = String("- ") + encodeHtml(self.textInput.getText()).trim();
                         self.textInput.setText(String());
                         if not self.onNewEntry.isNull() self.onNewEntry(newData);
                     });
@@ -272,8 +272,8 @@ class TextEntry {
         };
     }
 
-    handler this_type(): SrdRef[TextEntry] {
-        return SrdRef[TextEntry].construct();
+    handler this_type(): SRef[TextEntry] {
+        return SRef[TextEntry].construct();
     }
 }
 
@@ -316,7 +316,7 @@ func main {
                     layout = Layout.COLUMN;
                     flex = Flex(1);
                 };
-                def notificationLabel: SrdRef[Text];
+                var notificationLabel: SRef[Text];
                 addChildren({
                     Text(String()).{
                         notificationLabel = this;
@@ -337,10 +337,10 @@ func main {
                         // define a closure that will be called when fetching the data from the server
                         onFetch = closure (json: Json) {
                             // at first, check that data is fetched without errors
-                            def status: Int = json("eventData")("status");
+                            var status: Int = json("eventData")("status");
                             if status >= 200 and status < 300 {
                                 // extract the data
-                                def data: String = json("eventData")("body");
+                                var data: String = json("eventData")("body");
                                 // update the text
                                 if this.getText() != data {
                                     this.setText(data);

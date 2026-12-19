@@ -21,18 +21,18 @@
     //==========================================================================
     // AudioResource
     class AudioResource {
-        def id: ArchInt = 0;
+        var id: ArchInt = 0;
         def url: String;
 
         handler this~terminate() {
             if this.id != 0 releaseResource(this.id);
         }
 
-        handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]] {
-            def p: SrdRef[Promise[Int]] = Promise[Int].new();
+        handler this.load(u: ptr[array[Char]]): SRef[Promise[Int]] {
+            var p: SRef[Promise[Int]] = Promise[Int].new();
             this.url = u;
             loadAudio(u, closure (json: Json) {
-                def data: Json = json("eventData");
+                var data: Json = json("eventData");
                 if this.id != 0 {
                     releaseResource(this.id);
                     this.id = 0;

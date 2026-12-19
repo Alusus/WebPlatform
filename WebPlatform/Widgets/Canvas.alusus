@@ -29,8 +29,8 @@
         //-----------
         // Properties
 
-        defineProperty[bitmapWidth, BitmapWidth, SrdRef[Length]];
-        defineProperty[bitmapHeight, BitmapHeight, SrdRef[Length]];
+        defineProperty[bitmapWidth, BitmapWidth, SRef[Length]];
+        defineProperty[bitmapHeight, BitmapHeight, SRef[Length]];
 
         //---------
         // Handlers
@@ -75,8 +75,8 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Canvas] {
-            def r: SrdRef[Canvas];
+        handler this_type(): SRef[Canvas] {
+            var r: SRef[Canvas];
             r.alloc()~init();
             return r;
         }

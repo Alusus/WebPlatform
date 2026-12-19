@@ -46,8 +46,8 @@ class Header {
     }
 
     // We overload `Header()` to return a shared ref instead of a temp var.
-    handler this_type(): SrdRef[Header] {
-        return SrdRef[Header].construct();
+    handler this_type(): SRef[Header] {
+        return SRef[Header].construct();
     }
 }
 ```
@@ -60,8 +60,8 @@ time, with the ability to apply transition effects on the switching operation.
 ```
 class Switcher {
     handler this.setTransition(name: String, transition: SwitcherTransition);
-    handler this.switchTo(child: SrdRef[Widget]);
-    handler this.switchTo(child: SrdRef[Widget], transitionName: String);
+    handler this.switchTo(child: SRef[Widget]);
+    handler this.switchTo(child: SRef[Widget], transitionName: String);
     def shouldPreserveChild: closure (child: ref[Widget]): Bool;
 }
 ```
@@ -80,8 +80,8 @@ Adds transition effects for later use in the `switchTo` function.
 #### switchTo
 
 ```
-handler this.switchTo(child: SrdRef[Widget])
-handler this.switchTo(child: SrdRef[Widget], transitionName: String)
+handler this.switchTo(child: SRef[Widget])
+handler this.switchTo(child: SRef[Widget], transitionName: String)
 ```
 
 Switching the current view to a new view. The first form switches the view without any transition
@@ -156,7 +156,7 @@ A switcher that switches between components based on routes.
 ```
 class RoutingSwitcher {
     def onUnknownRoute: closure(ref[RoutingSwitcher], RoutePayload);
-    def currentRouteIndex: Int = -1;
+    var currentRouteIndex: Int = -1;
     handler this.route(r: String): ref[RouteCallback];
     handler this.route(r: CharsPtr): ref[RouteCallback];
     handler this.setTransition(forward: SwitcherTransition, backward: SwitcherTransition);
@@ -176,7 +176,7 @@ A callback determine what we want to do when the route is unknown.
 #### currentRouteIndex
 
 ```
-def currentRouteIndex: Int = -1
+var currentRouteIndex: Int = -1
 ```
 
 A integer representing the index of the current route.
@@ -186,7 +186,7 @@ A integer representing the index of the current route.
 ```
 handler this.route(r: String): ref[RouteCallback]
 handler this.route(r: CharsPtr): ref[RouteCallback]
-def RouteCallback: alias closure(RoutePayload): SrdRef[Widget]
+def RouteCallback: alias closure(RoutePayload): SRef[Widget]
 ```
 
 Allows defining the callback function to be invoked when the route changes to the given route in
@@ -231,8 +231,8 @@ Adds transition effects for later use in the `push` function.
 #### push
 
 ```
-handler this.push(child: SrdRef[Widget])
-handler this.push(child: SrdRef[Widget], transitionName: String)
+handler this.push(child: SRef[Widget])
+handler this.push(child: SRef[Widget], transitionName: String)
 ```
 
 Used to add a view to the stack. The added view appears in front of the current views. The second
@@ -269,7 +269,7 @@ A callback that gets called when the route is unknown to this stack.
 ```
 handler this.route(r: String): ref[RouteCallback]
 handler this.route(r: CharsPtr): ref[RouteCallback]
-def RouteCallback: alias closure(RoutePayload): SrdRef[Widget]
+def RouteCallback: alias closure(RoutePayload): SRef[Widget]
 ```
 
 Specifies the callback function to be called when the route changes to the given route in this
@@ -330,12 +330,12 @@ class SlidingPanel {
     // Properties
     def isOpen: Bool;
     def position: SlidingPanelPosition;
-    def panelSize: SrdRef[Length];
+    var panelSize: SRef[Length];
     def animationDuration: Float;
     def closeOnBackdropClick: Bool;
 
     // Methods
-    handler this.setContent(child: SrdRef[Widget]);
+    handler this.setContent(child: SRef[Widget]);
     handler this.open();
     handler this.close();
     handler this.toggle();
@@ -368,7 +368,7 @@ Determines which edge of the screen the panel slides from. Options: `LEFT`, `RIG
 #### panelSize
 
 ```
-def panelSize: SrdRef[Length]
+var panelSize: SRef[Length]
 ```
 
 The width (for left/right panels) or height (for top/bottom panels) of the sliding panel. Defaults to 300pt if not specified.
@@ -392,7 +392,7 @@ Whether clicking the backdrop (overlay) should close the panel. Default is `true
 #### setContent
 
 ```
-handler this.setContent(child: SrdRef[Widget])
+handler this.setContent(child: SRef[Widget])
 ```
 
 Sets the content to be displayed inside the sliding panel.
@@ -425,12 +425,12 @@ Toggles the panel between open and closed states.
 
 ```
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use WebPlatform;
 
 @uiEndpoint["/"]
 func main {
-    def myPanel: SrdRef[SlidingPanel];
+    var myPanel: SRef[SlidingPanel];
 
     Window.instance.setView(Box({}).{
         addChildren({

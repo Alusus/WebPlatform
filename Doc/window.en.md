@@ -20,7 +20,7 @@ The singleton that represents the main window.
 #### style
 
 ```
-handler this.style: SrdRef[StyleSet];
+handler this.style: SRef[StyleSet];
 ```
 
 Gets the StyleSet of the window. This will create the StyleSet if it's not already created.
@@ -40,7 +40,7 @@ Storage used to save data to the local storage.
 #### setView
 
 ```
-handler this.setView(v: SrdRef[Widget]);
+handler this.setView(v: SRef[Widget]);
 ```
 
 Sets the main view of the app.

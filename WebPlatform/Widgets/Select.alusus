@@ -27,10 +27,10 @@
         // Properties and Signals
 
         defineProperty[items, Items, Map[String,String]];
-        defineProperty[ariaHidden, AriaHidden, bool];
+        defineProperty[ariaHidden, AriaHidden, Bool];
 
         def onChanged: DomEventSignal[Select, Int];
-        def onChangedId: ArchInt = -1;
+        var onChangedId: ArchInt = -1;
 
         //---------
         // Handlers
@@ -71,7 +71,7 @@
             if this.id != DomHandle.NONE {
                 this.updateCommon();
                 //setElementAttribute(this.id, "value", this._text);
-                def i: Int = 0;
+                var i: Int = 0;
                 def htmlVal: String;
                 for i = 0, i < this.items.getLength(), ++i {
                     htmlVal += String("<option value= \"") +
@@ -79,7 +79,7 @@
                         this.items.valAt(i).replace("<", "&lt;").replace(">", "&gt;") + "</option>";
                 }
                 setElementAttribute(this.id, "innerHTML", htmlVal);
-                if this.ariaHidden == true{
+                if this.ariaHidden {
                     setElementAttribute(this.id, "aria-hidden", "true");
                 }
             }
@@ -98,8 +98,8 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Select] {
-            def r: SrdRef[Select];
+        handler this_type(): SRef[Select] {
+            var r: SRef[Select];
             r.alloc()~init();
             return r;
         }

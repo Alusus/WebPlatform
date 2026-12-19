@@ -23,7 +23,7 @@
     // A signal that is used for dom events.
     class DomEventSignal [ownerType: type, payloadType: type] {
         @injection def signal: Signal[ownerType, payloadType];
-        def defaultPrevented: Bool = false;
+        var defaultPrevented: Bool = false;
     }
 
     //==========================================================================
@@ -36,7 +36,7 @@
                 eventHtmlIentifier,
                 this.signalName.defaultPrevented,
                 closure (json: Json) {
-                    def data: Json = json("eventData");
+                    var data: Json = json("eventData");
                     emitSignal;
                 }
             );
@@ -58,7 +58,7 @@
                 eventHtmlIentifier,
                 keysToSwallow,
                 closure (json: Json) {
-                    def data: Json = json("eventData");
+                    var data: Json = json("eventData");
                     emitSignal;
                 }
             );

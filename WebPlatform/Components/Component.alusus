@@ -22,23 +22,23 @@
     // Component
     class Component {
         @injection def widget: Widget;
-        def _view: SrdRef[Widget];
-        def ownerId: ArchInt = DomHandle.NONE;
-        def nextSiblingId: ArchInt = DomHandle.NONE;
+        var _view: SRef[Widget];
+        var ownerId: ArchInt = DomHandle.NONE;
+        var nextSiblingId: ArchInt = DomHandle.NONE;
 
         //---------
         // Handlers
 
         handler this~init() {}
 
-        handler this.view = SrdRef[Widget] {
+        handler this.view = SRef[Widget] {
             if this.id != DomHandle.NONE this.unbuild();
             this._view = value;
             if this.ownerId != DomHandle.NONE this.build(this.ownerId, this.nextSiblingId);
             return this._view;
         }
 
-        handler this.view:ref[SrdRef[Widget]] {
+        handler this.view:ref[SRef[Widget]] {
             return this._view;
         }
 
@@ -50,10 +50,10 @@
             else return this._view.id;
         }
 
-        handler (this: Widget).style: SrdRef[StyleSet] set_ptr {
+        handler (this: Widget).style: SRef[StyleSet] set_ptr {
             return this._view.style;
         }
-        handler (this: Widget).style = SrdRef[StyleSet] set_ptr {
+        handler (this: Widget).style = SRef[StyleSet] set_ptr {
             this._view.style = value;
             return this._view.style;
         }

@@ -23,7 +23,7 @@ import "Srl/Net";
 import "Srl/String";
 import "Srl/Regex";
 import "Srl/Fs";
-import "Spp";
+import "compiler";
 import "Zip";
 
 use Srl;
@@ -37,7 +37,7 @@ function getDirectoryFromPath (path: ptr[array[Char]]): Srl.String {
 }
 
 function downloadPackage (url: ptr[array[Char]], targetDir: ptr[array[Char]]) {
-    def filename: String = getFilenameFromPath(url);
+    var filename: String = getFilenameFromPath(url);
     Console.print(String("Downloading ") + url + " to " + targetDir + "\n");
     Console.print(String("Filename extracted from URL: ") + filename + "\n");
 
@@ -60,8 +60,8 @@ function downloadPackage (url: ptr[array[Char]], targetDir: ptr[array[Char]]) {
     Console.print("Download and extraction successful\n\n");
 }
 
-def rootPath: Srl.String = getDirectoryFromPath(getThisSourceFullPath[]) + "/..";
-def buildPath: Srl.String = rootPath + "/Builds";
+var rootPath: Srl.String = getDirectoryFromPath(getThisSourceFullPath[]) + "/..";
+var buildPath: Srl.String = rootPath + "/Builds";
 
 System.exec(String.format("mkdir -p %s", buildPath.buf));
 

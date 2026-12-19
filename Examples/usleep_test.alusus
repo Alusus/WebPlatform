@@ -1,6 +1,6 @@
 import "Srl/Math";
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -14,7 +14,7 @@ use WebPlatform;
 
 def PRIMARY_COLOR: Color("8e50ef");
 
-func createHeader (): SrdRef[Widget] {
+func createHeader (): SRef[Widget] {
     return Box({}).{
         style.{
             width = Length.percent(100);
@@ -37,7 +37,7 @@ func createHeader (): SrdRef[Widget] {
                 margin = Length4.pt(5, 15);
             } },
         });
-    }~cast[SrdRef[Widget]];
+    }~cast[SRef[Widget]];
 }
 
 class Position {
@@ -53,7 +53,7 @@ func main {
     await(img.load("Assets/logo.svg"));
 
     // Build the view
-    def canvas: SrdRef[Canvas];
+    var canvas: SRef[Canvas];
     Window.instance.style.{
         padding = Length4.pt(0);
         margin = Length4.pt(0);
@@ -85,13 +85,13 @@ func main {
     });
 
     // Animation loop.
-    def x: Int = -80;
+    var x: Int = -80;
     while 1 {
         canvas.clear();
 
-        def size: Int = Math.sin(3.14 * x / 320.0) * 40 + 100;
-        def y: Int = Math.sin(3.14 * x / 320.0) * 100 + 400 - size / 2;
-        def alpha: Float = Math.sin(3.14 * x / 80.0) / 4 + 0.75;
+        var size: Int = Math.sin(3.14 * x / 320.0) * 40 + 100;
+        var y: Int = Math.sin(3.14 * x / 320.0) * 100 + 400 - size / 2;
+        var alpha: Float = Math.sin(3.14 * x / 80.0) / 4 + 0.75;
         canvas.drawImage(img, x, y, size, size, alpha);
 
         x += 2;

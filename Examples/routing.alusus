@@ -1,5 +1,5 @@
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -82,8 +82,8 @@ class MenuButton {
         };
     }
 
-    handler this_type(link: String, label: String): SrdRef[MenuButton] {
-        return SrdRef[MenuButton]().{ alloc()~init(link, label) };
+    handler this_type(link: String, label: String): SRef[MenuButton] {
+        return SRef[MenuButton]().{ alloc()~init(link, label) };
     }
 }
 
@@ -119,14 +119,14 @@ class SideButton {
         };
     }
 
-    handler this_type(label: String): SrdRef[SideButton] {
-        return SrdRef[SideButton]().{ alloc()~init(label) };
+    handler this_type(label: String): SRef[SideButton] {
+        return SRef[SideButton]().{ alloc()~init(label) };
     }
 }
 
 class Header {
     @injection def component: Component;
-    def indicator: SrdRef[Box];
+    var indicator: SRef[Box];
 
     handler this~init() {
         def self: ref[this_type](this);
@@ -213,8 +213,8 @@ class Header {
         this.indicator.className = String("indicator") + i;
     }
 
-    handler this_type(): SrdRef[Header] {
-        return SrdRef[Header].construct();
+    handler this_type(): SRef[Header] {
+        return SRef[Header].construct();
     }
 }
 
@@ -222,7 +222,7 @@ def article: String(loremIpsum);
 
 class Article {
     @injection def component: Component;
-    def docView: SrdRef[DocView];
+    var docView: SRef[DocView];
 
     handler this~init() {
         def self: ref[this_type](this);
@@ -253,14 +253,14 @@ class Article {
         };
     }
 
-    handler this_type(): SrdRef[Article] {
-        return SrdRef[Article].construct();
+    handler this_type(): SRef[Article] {
+        return SRef[Article].construct();
     }
 }
 
 class ArticleEditor {
     @injection def component: Component;
-    def textInput: SrdRef[TextInput];
+    var textInput: SRef[TextInput];
     def onUpdated: closure(String);
 
     handler this~init(str: String) {
@@ -291,14 +291,14 @@ class ArticleEditor {
         };
     }
 
-    handler this_type(label: String): SrdRef[ArticleEditor] {
-        return SrdRef[ArticleEditor]().{ alloc()~init(label) };
+    handler this_type(label: String): SRef[ArticleEditor] {
+        return SRef[ArticleEditor]().{ alloc()~init(label) };
     }
 }
 
 class ArticleView {
     @injection def component: Component;
-    def articleView: SrdRef[Article];
+    var articleView: SRef[Article];
 
     handler this~init() {
         def self: ref[this_type](this);
@@ -311,11 +311,11 @@ class ArticleView {
                 createSlideStackTransition(0.5, true, false),
                 createSlideStackTransition(0.5, true, true)
             );
-            route(String("^/three")) = closure(RoutePayload): SrdRef[Widget] {
+            route(String("^/three")) = closure(RoutePayload): SRef[Widget] {
                 self.articleView = Article();
                 return self.articleView;
             };
-            route(String("^/three/edit")) = closure(RoutePayload): SrdRef[Widget] {
+            route(String("^/three/edit")) = closure(RoutePayload): SRef[Widget] {
                 return ArticleEditor(article).{
                     this.onUpdated = closure(t: String) {
                         article = t;
@@ -327,8 +327,8 @@ class ArticleView {
         };
     }
 
-    handler this_type(): SrdRef[ArticleView] {
-        return SrdRef[ArticleView].construct();
+    handler this_type(): SRef[ArticleView] {
+        return SRef[ArticleView].construct();
     }
 }
 
@@ -345,8 +345,8 @@ class ImgView {
         };
     }
 
-    handler this_type(path: String): SrdRef[ImgView] {
-        return SrdRef[ImgView]().{ alloc()~init(path) };
+    handler this_type(path: String): SRef[ImgView] {
+        return SRef[ImgView]().{ alloc()~init(path) };
     }
 }
 
@@ -387,13 +387,13 @@ class ImageViewer {
                                 createFadeSwitcherTransition(1.0),
                                 createFadeSwitcherTransition(1.0)
                             );
-                            route("^/one/img1$") = closure(RoutePayload): SrdRef[Widget] {
+                            route("^/one/img1$") = closure(RoutePayload): SRef[Widget] {
                                 return ImgView(String("/Assets/wblogo.svg"));
                             };
-                            route("^/one/img2$") = closure(RoutePayload): SrdRef[Widget] {
+                            route("^/one/img2$") = closure(RoutePayload): SRef[Widget] {
                                 return ImgView(String("/Assets/future-musume.jpg"));
                             };
-                            route("^/one/img3$") = closure(RoutePayload): SrdRef[Widget] {
+                            route("^/one/img3$") = closure(RoutePayload): SRef[Widget] {
                                 return ImgView(String("/Assets/bridge.png"));
                             };
                         }
@@ -403,8 +403,8 @@ class ImageViewer {
         }
     }
 
-    handler this_type(): SrdRef[ImageViewer] {
-        return SrdRef[ImageViewer].construct();
+    handler this_type(): SRef[ImageViewer] {
+        return SRef[ImageViewer].construct();
     }
 }
 
@@ -447,15 +447,15 @@ class DigitView {
         };
     }
 
-    handler this_type(label: String): SrdRef[DigitView] {
-        return SrdRef[DigitView]().{ alloc()~init(label) };
+    handler this_type(label: String): SRef[DigitView] {
+        return SRef[DigitView]().{ alloc()~init(label) };
     }
 }
 
 class CounterView {
     @injection def component: Component;
     @shared def currentIndex: Int;
-    def switcher: SrdRef[Switcher];
+    var switcher: SRef[Switcher];
 
     handler this~init() {
         def self: ref[this_type](this);
@@ -502,8 +502,8 @@ class CounterView {
         }
     }
 
-    handler this_type(): SrdRef[CounterView] {
-        return SrdRef[CounterView].construct();
+    handler this_type(): SRef[CounterView] {
+        return SRef[CounterView].construct();
     }
 }
 
@@ -513,8 +513,8 @@ class CounterView {
 @uiEndpoint["/*"]
 @title["WebPlatform Example"]
 func main {
-    def switcher: SrdRef[Switcher];
-    def header: SrdRef[Header];
+    var switcher: SRef[Switcher];
+    var header: SRef[Header];
     Window.instance.style.{
         padding = Length4.pt(0);
         margin = Length4.pt(0);
@@ -537,15 +537,15 @@ func main {
                     createSlideSwitcherTransition(0.5, false, false),
                     createSlideSwitcherTransition(0.5, false, true)
                 );
-                route("^/one") = closure(RoutePayload): SrdRef[Widget] {
+                route("^/one") = closure(RoutePayload): SRef[Widget] {
                     header.updateIndicator(0);
                     return ImageViewer();
                 };
-                route("^/two$") = closure(RoutePayload): SrdRef[Widget] {
+                route("^/two$") = closure(RoutePayload): SRef[Widget] {
                     header.updateIndicator(1);
                     return CounterView();
                 };
-                route("^/three") = closure(RoutePayload): SrdRef[Widget] {
+                route("^/three") = closure(RoutePayload): SRef[Widget] {
                     header.updateIndicator(2);
                     return ArticleView();
                 };

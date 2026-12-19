@@ -45,7 +45,7 @@
                 النسق = نـسق._عمود_؛
             }؛
             // الضبيطات الفرعية
-            أضف_فروع({
+            أضف_فروعا({
                 // نضيف هنا الضبيطات الفرعية للمركب
             });
         }
@@ -89,8 +89,8 @@ class Header {
     }
 
     // جعل عملية `الـترويسة()` ترجع سندا ذكيًا بدل إنشاء متغير مؤقت.
-    handler this_type(): SrdRef[Header] {
-        return SrdRef[Header].construct();
+    handler this_type(): SRef[Header] {
+        return SRef[Header].construct();
     }
 }
 ```
@@ -116,8 +116,8 @@ class Header {
 ```
 class Switcher {
     handler this.setTransition(name: String, transition: SwitcherTransition);
-    handler this.switchTo(child: SrdRef[Widget]);
-    handler this.switchTo(child: SrdRef[Widget], transitionName: String);
+    handler this.switchTo(child: SRef[Widget]);
+    handler this.switchTo(child: SRef[Widget], transitionName: String);
     def shouldPreserveChild: closure (child: ref[Widget]): Bool;
 }
 ```
@@ -156,8 +156,8 @@ handler this.setTransition(name: String, transition: SwitcherTransition);
 <div dir=ltr>
 
 ```
-handler this.switchTo(child: SrdRef[Widget]);
-handler this.switchTo(child: SrdRef[Widget], transitionName: String);
+handler this.switchTo(child: SRef[Widget]);
+handler this.switchTo(child: SRef[Widget], transitionName: String);
 ```
 
 </div>
@@ -271,7 +271,7 @@ def totalDuration: Int
 ```
 صنف مـبدال_توجيه {
     عرف عند_المسار_المجهول: مغلفة(سند[مـبدال_توجيه]، حـمولة_مسار)؛
-    عرف تسلسل_المسار_الحالي: صـحيح = -1؛
+    متغير تسلسل_المسار_الحالي: صـحيح = -1؛
     عملية هذا.مسار(مسار: نـص): سند[مـنادى_مسار]؛
    عملية هذا.مسار(مسار: مـؤشر[مـحرف]): سند[مـنادى_مسار]؛
     عملية هذا.حدد_الانتقال(أمامي: انـتقال_مبدال، خلفي: انـتقال_مبدال)؛
@@ -285,7 +285,7 @@ def totalDuration: Int
 ```
 class RoutingSwitcher {
     def onUnknownRoute: closure(ref[RoutingSwitcher], RoutePayload);
-    def currentRouteIndex: Int = -1;
+    var currentRouteIndex: Int = -1;
     handler this.route(r: String): ref[RouteCallback];
     handler this.route(r: CharsPtr): ref[RouteCallback];
     handler this.setTransition(forward: SwitcherTransition, backward: SwitcherTransition);
@@ -315,13 +315,13 @@ def onUnknownRoute: closure(ref[RoutingSwitcher], RoutePayload);
 #### تسلسل_المسار_الحالي (currentRouteIndex)
 
 ```
-عرف تسلسل_المسار_الحالي: صـحيح = -1؛
+متغير تسلسل_المسار_الحالي: صـحيح = -1؛
 ```
 
 <div dir=ltr>
 
 ```
-def currentRouteIndex: Int = -1
+var currentRouteIndex: Int = -1
 ```
 
 </div>
@@ -341,7 +341,7 @@ def currentRouteIndex: Int = -1
 ```
 handler this.route(r: String): ref[RouteCallback];
 handler this.route(r: CharsPtr): ref[RouteCallback];
-def RouteCallback: alias closure(RoutePayload): SrdRef[Widget];
+def RouteCallback: alias closure(RoutePayload): SRef[Widget];
 ```
 
 </div>
@@ -420,8 +420,8 @@ handler this.setTransition(name: String, transition: StackTransition);
 <div dir=ltr>
 
 ```
-handler this.push(child: SrdRef[Widget]);
-handler this.push(child: SrdRef[Widget], transitionName: String);
+handler this.push(child: SRef[Widget]);
+handler this.push(child: SRef[Widget], transitionName: String);
 ```
 
 </div>
@@ -483,7 +483,7 @@ def onUnknownRoute: closure(ref[RoutingStack], RoutePayload);
 ```
 handler this.route(r: String): ref[RouteCallback];
 handler this.route(r: CharsPtr): ref[RouteCallback];
-def RouteCallback: alias closure(RoutePayload): SrdRef[Widget];
+def RouteCallback: alias closure(RoutePayload): SRef[Widget];
 ```
 
 </div>
@@ -540,7 +540,7 @@ class EmbeddedSvg [filename: string]
 
 ```
     صـندوق().{
-        أضف_فروع({ إسـفيجي_ضمنية["المارد/أيقونة.svg"]() })؛
+        أضف_فروعا({ إسـفيجي_ضمنية["المارد/أيقونة.svg"]() })؛
     }
 ```
 
@@ -594,12 +594,12 @@ class SlidingPanel {
     // Properties
     def isOpen: Bool;
     def position: SlidingPanelPosition;
-    def panelSize: SrdRef[Length];
+    var panelSize: SRef[Length];
     def animationDuration: Float;
     def closeOnBackdropClick: Bool;
 
     // Methods
-    handler this.setContent(child: SrdRef[Widget]);
+    handler this.setContent(child: SRef[Widget]);
     handler this.open();
     handler this.close();
     handler this.toggle();
@@ -656,7 +656,7 @@ def position: SlidingPanelPosition
 <div dir=ltr>
 
 ```
-def panelSize: SrdRef[Length]
+var panelSize: SRef[Length]
 ```
 
 </div>
@@ -704,7 +704,7 @@ def closeOnBackdropClick: Bool
 <div dir=ltr>
 
 ```
-handler this.setContent(child: SrdRef[Widget])
+handler this.setContent(child: SRef[Widget])
 ```
 
 </div>
@@ -763,7 +763,7 @@ handler this.toggle()
 
 ```
 اشمل "مـحا"؛
-مـحا.اشمل_حزمة("Alusus/WebPlatform@0.11"، "مـنصة_ويب.أسس")؛
+مـحا.اشمل_حزمة("Alusus/WebPlatform@1.0"، "مـنصة_ويب.أسس")؛
 استخدم مـنصة_ويب؛
 
 @منفذ_مرئي["/"]
@@ -771,7 +771,7 @@ handler this.toggle()
     عرف مزلقي: سـندنا[مـزلق]؛
 
     نـافذة.النموذج.حدد_المشهد(صـندوق({}).{
-        أضف_فروع({
+        أضف_فروعا({
             // زر لفتح المزلق
             الـزر(نـص("افتح القائمة")).{
                 عند_الضغط.اربط(مغلفة (مزلقي: كسند)&(و: سند[ضـبيطة]، ح: سند[صـحيح]) {
@@ -790,7 +790,7 @@ handler this.toggle()
                         الطراز.{
                             الحشوة = مـسافة4.نقاط(20)؛
                         }؛
-                        أضف_فروع({
+                        أضف_فروعا({
                             كـتابة(نـص("قائمة التنقل"))،
                             الـزر(نـص("إغلاق")).{
                                 عند_الضغط.اربط(مغلفة (مزلقي: كسند)&(و: سند[ضـبيطة]، ح: سند[صـحيح]) {
@@ -812,12 +812,12 @@ handler this.toggle()
 
 ```
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use WebPlatform;
 
 @uiEndpoint["/"]
 func main {
-    def myPanel: SrdRef[SlidingPanel];
+    var myPanel: SRef[SlidingPanel];
 
     Window.instance.setView(Box({}).{
         addChildren({

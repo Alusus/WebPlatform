@@ -150,7 +150,7 @@ def onConnectionsChanged: closure (connectionCount: Int);
 
 ```
 صنف إشـارة_حدث_دوم [صنف_المالك: صنف، صنف_الحمولة: صنف]  {
-    عرف المبدئي_مكبوح: ثـنائي = 0؛
+    متغير المبدئي_مكبوح: ثـنائي = 0؛
 }
 ```
 
@@ -158,7 +158,7 @@ def onConnectionsChanged: closure (connectionCount: Int);
 
 ```
 class DomEventSignal [ownerType: type, payloadType: type] {
-    def defaultPrevented: Bool = false;
+    var defaultPrevented: Bool = false;
 }
 ```
 
@@ -169,13 +169,13 @@ class DomEventSignal [ownerType: type, payloadType: type] {
 #### المبدئي_مكبوح (defaultPrevented)
 
 ```
-عرف المبدئي_مكبوح: ثـنائي = 0؛
+متغير المبدئي_مكبوح: ثـنائي = 0؛
 ```
 
 <div dir=ltr>
 
 ```
-def defaultPrevented: Bool = false;
+var defaultPrevented: Bool = false;
 ```
 
 </div>

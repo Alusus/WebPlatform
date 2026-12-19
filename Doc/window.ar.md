@@ -35,7 +35,7 @@
 <div dir=ltr>
 
 ```
-handler this.style: SrdRef[StyleSet];
+handler this.style: SRef[StyleSet];
 ```
 
 </div>
@@ -83,7 +83,7 @@ def localStorage: Storage(1);
 <div dir=ltr>
 
 ```
-handler this.setView(v: SrdRef[Widget]);
+handler this.setView(v: SRef[Widget]);
 ```
 
 </div>

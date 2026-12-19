@@ -36,22 +36,22 @@
     class SlidingPanel {
         @injection def component: Component;
 
-        def _isOpen: Bool = false;
-        def _position: SlidingPanelPosition = SlidingPanelPosition.LEFT;
-        def _panelSize: SrdRef[Length];
-        def _animationDuration: Float = 0.3;
-        def closeOnBackdropClick: Bool = true;
+        var _isOpen: Bool = false;
+        var _position: SlidingPanelPosition = SlidingPanelPosition.LEFT;
+        var _panelSize: SRef[Length];
+        var _animationDuration: Float = 0.3;
+        var closeOnBackdropClick: Bool = true;
 
-        def backdropBox: SrdRef[Box];
-        def panelBox: SrdRef[Box];
-        def contentBox: SrdRef[Box];
+        var backdropBox: SRef[Box];
+        var panelBox: SRef[Box];
+        var contentBox: SRef[Box];
         def timeout: SafeTimeout;
 
         handler this~init() {
             this.setup();
         }
 
-        handler this~init(child: SrdRef[Widget]) {
+        handler this~init(child: SRef[Widget]) {
             this.setup();
             this.setContent(child);
         }
@@ -189,20 +189,20 @@
             return this._position;
         }
 
-        handler this.panelSize = SrdRef[Length] {
+        handler this.panelSize = SRef[Length] {
             this._panelSize = value;
             this.updatePanelPosition();
             return this._panelSize;
         }
-        handler this.panelSize: SrdRef[Length] {
+        handler this.panelSize: SRef[Length] {
             return this._panelSize;
         }
 
         handler this.animationDuration = Float {
             this._animationDuration = value;
-            this.backdropBox.style.opacityTransition = Transition(self._animationDuration);
-            this.panelBox.style.boxShadowTransition = Transition(self._animationDuration);
-            this.panelBox.style.transformTransition = Transition(self._animationDuration);
+            this.backdropBox.style.opacityTransition = Transition(this._animationDuration);
+            this.panelBox.style.boxShadowTransition = Transition(this._animationDuration);
+            this.panelBox.style.transformTransition = Transition(this._animationDuration);
             return this._animationDuration;
         }
         handler this.animationDuration: Float {
@@ -212,7 +212,7 @@
         //---------
         // Methods
 
-        handler this.setContent(child: SrdRef[Widget]) {
+        handler this.setContent(child: SRef[Widget]) {
             this.contentBox.removeAllChildren();
             this.contentBox.addChildren({ child });
         }
@@ -255,12 +255,12 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[SlidingPanel] {
-            return SrdRef[SlidingPanel].construct();
+        handler this_type(): SRef[SlidingPanel] {
+            return SRef[SlidingPanel].construct();
         }
 
-        handler this_type(child: temp_ref[SrdRef[Widget]]): SrdRef[SlidingPanel] {
-            return SrdRef[SlidingPanel]().{ alloc()~init(child) };
+        handler this_type(child: temp_ref[SRef[Widget]]): SRef[SlidingPanel] {
+            return SRef[SlidingPanel]().{ alloc()~init(child) };
         }
     }
 }

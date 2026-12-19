@@ -1,6 +1,6 @@
 import "Srl/Math";
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -85,8 +85,8 @@ module Frontend {
             };
         }
 
-        handler this_type(): SrdRef[Header] {
-            return SrdRef[Header].construct();
+        handler this_type(): SRef[Header] {
+            return SRef[Header].construct();
         }
     }
 
@@ -94,14 +94,14 @@ module Frontend {
         @injection def component: Component;
 
         def onSend: closure (String);
-        def textInput: SrdRef[TextInput];
+        var textInput: SRef[TextInput];
 
-        handler this.width = SrdRef[Length] {
+        handler this.width = SRef[Length] {
             this.view.style.width = value;
             return value;
         }
 
-        handler this.height = SrdRef[Length] {
+        handler this.height = SRef[Length] {
             this.view.style.height = value;
             return value;
         }
@@ -130,7 +130,7 @@ module Frontend {
                         };
                         onKeyUp.connect(closure (widget: ref[TextInput], payload: ref[String]) {
                             if payload == "Enter" {
-                                def newData: String = widget.getText().trim();
+                                var newData: String = widget.getText().trim();
                                 if newData.getLength() == 0 return;
                                 widget.setText(String());
                                 if not self.onSend.isNull() self.onSend(newData);
@@ -146,7 +146,7 @@ module Frontend {
                             justify = Justify.CENTER;
                         };
                         onClick.connect(closure (widget: ref[Widget], payload: ref[Int]) {
-                            def newData: String = self.textInput.getText().trim();
+                            var newData: String = self.textInput.getText().trim();
                             if newData.getLength() == 0 return;
                             self.textInput.setText(String());
                             if not self.onSend.isNull() self.onSend(newData);
@@ -156,8 +156,8 @@ module Frontend {
             };
         }
 
-        handler this_type(): SrdRef[MessageEntry] {
-            return SrdRef[MessageEntry].construct();
+        handler this_type(): SRef[MessageEntry] {
+            return SRef[MessageEntry].construct();
         }
     }
 
@@ -172,9 +172,9 @@ module Frontend {
             margin = Length4.pt(0);
         };
 
-        def statusText: SrdRef[Text];
-        def logBox: SrdRef[Box];
-        def msgEntry: SrdRef[MessageEntry];
+        var statusText: SRef[Text];
+        var logBox: SRef[Box];
+        var msgEntry: SRef[MessageEntry];
 
         Window.instance.setView(Box({}).{
             style.{
@@ -223,7 +223,7 @@ module Frontend {
             })
         });
 
-        def addMessage: closure (text: String, mine: Bool) = closure (text: String, mine: Bool) {
+        var addMessage: closure (text: String, mine: Bool) = closure (text: String, mine: Bool) {
             def rowJustify: Justify;
             def bubbleColor: Color;
             def textColor: Color;
@@ -301,8 +301,8 @@ module Frontend {
         };
 
         scheduleReconnect = closure() {
-            def delay: Word = baseReconnectDelayMs;
-            def i: Int = 0;
+            var delay: Word = baseReconnectDelayMs;
+            var i: Int = 0;
             while i < reconnectAttempt {
                 if delay >= maxReconnectDelayMs {
                     delay = maxReconnectDelayMs;

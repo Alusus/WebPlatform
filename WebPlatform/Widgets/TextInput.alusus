@@ -53,11 +53,11 @@
         }
 
         def onChanged: DomEventSignal[TextInput, Int];
-        def onChangedId: ArchInt = -1;
+        var onChangedId: ArchInt = -1;
         def onKeyPress: DomEventSignal[TextInput, String];
-        def onKeyPressId: ArchInt = -1;
+        var onKeyPressId: ArchInt = -1;
         def onKeyUp: DomEventSignal[TextInput, String];
-        def onKeyUpId: ArchInt = -1;
+        var onKeyUpId: ArchInt = -1;
 
         //---------
         // Handlers
@@ -129,8 +129,8 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[TextInput] {
-            def r: SrdRef[TextInput];
+        handler this_type(): SRef[TextInput] {
+            var r: SRef[TextInput];
             r.alloc()~init();
             return r;
         }

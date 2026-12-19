@@ -75,10 +75,10 @@
     // MouseMovePayload
     // The payload of the mouse-move event.
     class MouseMovePayload {
-        def posX: Float = 0;
-        def posY: Float = 0;
-        def deltaX: Float = 0;
-        def deltaY: Float = 0;
+        var posX: Float = 0;
+        var posY: Float = 0;
+        var deltaX: Float = 0;
+        var deltaY: Float = 0;
 
         handler this~init() {}
         handler this~init(x: Float, y: Float, dx: Float, dy: Float) {
@@ -102,9 +102,9 @@
     // MouseButtonPayload
     // The payload of the mouse-down and mouse-up events.
     class MouseButtonPayload {
-        def button: Int = 0;
-        def posX: Float = 0;
-        def posY: Float = 0;
+        var button: Int = 0;
+        var posX: Float = 0;
+        var posY: Float = 0;
 
         handler this~init() {}
         handler this~init(b: Int, x: Float, y: Float) {

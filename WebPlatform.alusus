@@ -25,16 +25,15 @@ import "Srl/System";
 import "Srl/Fs";
 import "Srl/refs";
 import "Srl/errors";
-import "Spp";
-import "Spp/Ast";
+import "compiler";
 import "Build";
 import "Apm";
 import "closure";
-Apm.importPackage("Alusus/Sle@0.3", "Srl/enums.alusus");
-Apm.importPackage("Alusus/Http@0.3");
-Apm.importPackage("Alusus/Json@0.3");
-Apm.importPackage("Alusus/MarkdownTranslator@0.1");
-Apm.importPackage("Alusus/Promises@0.1");
+Apm.importPackage("Alusus/Sle@1.0", "Srl/enums.alusus");
+Apm.importPackage("Alusus/Http@1.0");
+Apm.importPackage("Alusus/Json@1.0");
+Apm.importPackage("Alusus/MarkdownTranslator@1.0");
+Apm.importPackage("Alusus/Promises@1.0");
 
 import "WebPlatform/server";
 import "WebPlatform/browser_api";
@@ -106,7 +105,7 @@ import "WebPlatform/i18n";
     use Promises;
 
     def TEMP_UI_ENDPOINTS_PATH: "/tmp/WebPlatform/";
-    def webPlatformPath: String = getThisSourceDirectory[];
+    var webPlatformPath: String = getThisSourceDirectory[];
 
     func getBuildDependencies(): Array[String] {
         return Http.getBuildDependencies();
