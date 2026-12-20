@@ -34,8 +34,8 @@
         }
 
         handler this~init() {}
-        handler this~init(styles: Array[Style]) this.set(styles);
-        handler this~init(styles: Map[Float, Style]) this.set(styles);
+        handler this~init(totalDuration: Float, styles: Array[Style]) this.set(totalDuration, styles);
+        handler this~init(totalDuration: Float, styles: Map[Float, Style]) this.set(totalDuration, styles);
 
         handler this.set(totalDuration: Float, styles: Array[Style]) {
             this.totalDuration = totalDuration;

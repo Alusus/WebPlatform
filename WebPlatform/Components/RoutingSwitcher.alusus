@@ -111,10 +111,6 @@
         handler this_type(): SRef[RoutingSwitcher] {
             return SRef[RoutingSwitcher].construct();
         }
-
-        handler this_type(r: String): SRef[RoutingSwitcher] {
-            return SRef[RoutingSwitcher]().{ alloc()~init(r) };
-        }
     }
 }
 

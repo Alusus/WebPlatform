@@ -32,8 +32,8 @@
 
 ```
 صنف مـوجه {
-    عملية هذا.مسار(مسار: نـص): سند[مغلفة [نـص]]؛
-    عرف عند_المسار_المجهول: مغلفة (حـمولة_مسار)]؛
+    عملية هذا.مسار(مسار: نـص): سند[مغلفة (حـمولة_مسار)]؛
+    عرف عند_المسار_المجهول: مغلفة (حـمولة_مسار)؛
     عملية هذا.أطلق_التوجيه()؛
 }
 ```
@@ -42,7 +42,7 @@
 
 ```
 class Router {
-    handler this.route(r: String): ref[closure(String)];
+    handler this.route(r: String): ref[closure(RoutePayload)];
     def onUnknownRoute: closure(RoutePayload);
     handler this.triggerRoute();
 }
@@ -55,13 +55,13 @@ class Router {
 #### مسار (route)
 
 ```
-عرف مسار(مسار: نـص): سند[مغلفة [نـص]]؛
+عملية هذا.مسار(مسار: نـص): سند[مغلفة (حـمولة_مسار)]؛
 ```
 
 <div dir=ltr>
 
 ```
-handler this.route(r: String): ref[closure(String)];
+handler this.route(r: String): ref[closure(RoutePayload)];
 ```
 
 </div>

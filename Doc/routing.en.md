@@ -31,7 +31,7 @@ To learn more about these two classes, you could refer to the next detailed sect
 
 ```
 class Router {
-    handler this.route(r: String): ref[closure(String)];
+    handler this.route(r: String): ref[closure(RoutePayload)];
     def onUnknownRoute: closure(RoutePayload);
     handler this.triggerRoute();
 }
@@ -43,7 +43,7 @@ transitioning to that route.
 #### route
 
 ```
-handler this.route(r: String): ref[closure(String)];
+handler this.route(r: String): ref[closure(RoutePayload)];
 ```
 
 Allows you to specify a regular expression for a route and define the desired callback
