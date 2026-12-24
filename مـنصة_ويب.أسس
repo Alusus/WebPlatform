@@ -63,6 +63,9 @@
     ترجمة ar ابن_وابدأ_الخادم: buildAndStartServer؛
     ترجمة ar ابن_وشغل_الخادم: buildAndRunServer؛
     ترجمة ar هات_مسارات_الموارد_لوحدات: getAssetsRoutesFromModules؛
+    ترجمة ar هات_معطيات_المسار: getRouteParams؛
+    ترجمة ar هات_قالب_المسار: getRouteTemplate؛
+    ترجمة ar هات_المسار_المطابق: getMatchedRoute؛
     ترجمة ar ابن_المنافذ_المرئية: buildUiEndpoints؛
     ترجمة ar ابدأ_المؤقت_المتكرر: startTimer؛
     ترجمة ar أوقف_المؤقت_المتكرر: stopTimer؛
@@ -118,6 +121,14 @@
         ترجمة ar مسار_الخادم: uri؛
         ترجمة ar مسار_المصدر: srcPath؛
         ترجمة ar مسار_البناء: buildPath؛
+    }
+
+    ترجمة ar مـطابقة_مسار: RouteMatch؛
+    @دمج صنف مـطابقة_مسار {
+        ترجمة ar القالب: template؛
+        ترجمة ar المسار: uri؛
+        ترجمة ar المواقع: captures؛
+        ترجمة ar هات_المعطيات: getParams؛
     }
 
     ترجمة ar حـالة_مسار_مقبس_ويب: WsRouteStatus؛
