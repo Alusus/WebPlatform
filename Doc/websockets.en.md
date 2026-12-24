@@ -36,11 +36,8 @@ Now you have a websocket endpoint listening at `/chat`. A new instance of `ChatS
 every client connection and stays alive for the lifetime of that connection.
 
 The injected `WsRoute` must be the **first field** of the class (you can name it anything). Put your
-own fields after it. Otherwise the build fails with:
-
-```
-Invalid wsRoute class ChatSocket; its first field must be `@injection def ...: WsRoute`.
-```
+own fields after it. Otherwise the build fails with a type mismatch error. The first field can also be
+an injected class that itself has an injected `WsRoute` as its first field.
 
 ### Route Templates
 

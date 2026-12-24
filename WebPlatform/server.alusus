@@ -317,7 +317,6 @@
                 Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, classElements(i));
                 continue;
             }
-            validateWsRouteClass(classElements(i));
             validateRouteTemplate(wsRouteParam(0));
             Spp.astMgr.insertAst(
                 ast {
@@ -325,6 +324,7 @@
                         if matchRoute("{{wsRouteUri}}", uri, routeMatch) {
                             def ws: SRef[webSocketClass];
                             ws.construct();
+                            // A compile error here means that the class's first field isn't an injected WsRoute.
                             routeMatch.wsRoute = ws;
                         }
                     }
@@ -728,21 +728,6 @@
             }
             ++i;
         }
-    }
-
-    func validateWsRouteClass (classElement: ref[Core.Ast.Node]) {
-        var vars: Array[ref[Core.Ast.Node]] = Spp.astMgr.getClassVars(classElement);
-        if vars.getLength() > 0 {
-            def injection: ref[Core.Ast.Node](vars(0).owner.getMetadata("injection"));
-            var isInjected: Bool = injection~ptr != 0;
-            var isWsRoute: Bool = Spp.astMgr.traceType(vars(0))~ptr == WsRoute~ast~ptr;
-            if isInjected and isWsRoute return;
-        }
-        System.fail(
-            1,
-            String("Invalid wsRoute class ") + Spp.astMgr.getDefinitionName(classElement) +
-                "; its first field must be `@injection def ...: WsRoute`."
-        );
     }
 
     // Helpers
