@@ -26,7 +26,7 @@
 @منفذ_بياني["GET"، "/messages"]
 دالة هات_الرسائل (اتصال: مؤشر[بـننف.اتـصال]) {
     // ادمج الرسائل سويةً مع سطر فارغ بين كل رسالة و الأخرى
-    عرف الرد: نـص = نـص.ادمج(رسائل، "<br>")؛
+    متغير الرد: نـص = نـص.ادمج(رسائل، "<br>")؛
     // نضع الترويسات اللازمة
     بـننف.اطبع(اتصال، "HTTP/1.1 200 Ok\r\n")؛
     بـننف.اطبع(اتصال، "Content-Type: text/plain\r\n")؛
@@ -44,7 +44,7 @@
 // Used to fetch the messages
 @beEndpoint["GET", "/messages"]
 func getMessages (conn: ptr[Http.Connection]) {
-    def response: String = String.merge(messages, "<br>");
+    var response: String = String.merge(messages, "<br>");
     Http.print(conn, "HTTP/1.1 200 Ok\r\n");
     Http.print(conn, "Content-Type: text/plain\r\n");
     Http.print(conn, "Cache-Control: no-cache\r\n");

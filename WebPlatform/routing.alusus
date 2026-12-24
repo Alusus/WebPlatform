@@ -40,7 +40,7 @@
     class Router {
         // Member Variables
 
-        def locationChangedHandler: closure (ref[Window], ref[Int]) = closure (ref[Window], ref[Int]) {
+        var locationChangedHandler: closure (ref[Window], ref[Int]) = closure (ref[Window], ref[Int]) {
             this.triggerRoute();
         };
         def routes: Map[String, closure(RoutePayload)];
@@ -58,14 +58,14 @@
 
         // Member Functions
 
-        handler this.route(r: String): ref[closure(String)] return this.routes(r);
+        handler this.route(r: String): ref[closure(RoutePayload)] return this.routes(r);
 
         handler this.triggerRoute() {
             def payload: RoutePayload;
             payload.fullPath = Window.instance.locationPath;
             def i: Int;
             for i = 0, i < this.routes.getLength(), ++i {
-                def result: Array[String] = matchRegex(payload.fullPath, this.routes.keyAt(i));
+                var result: Array[String] = matchRegex(payload.fullPath, this.routes.keyAt(i));
                 if result.getLength() > 0 {
                     payload.route = result(0);
                     result.remove(0);

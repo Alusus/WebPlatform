@@ -19,10 +19,10 @@
 
 @merge module WebPlatform {
     class Rectangle {
-        def x: Int = 0;
-        def y: Int = 0;
-        def width: Int = 0;
-        def height: Int = 0;
+        var x: Int = 0;
+        var y: Int = 0;
+        var width: Int = 0;
+        var height: Int = 0;
 
         handler this~init() {}
         handler this~init(x: Int, y: Int, w: Int, h: Int) {

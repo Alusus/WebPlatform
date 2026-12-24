@@ -30,14 +30,14 @@
         def connection: ptr[Http.Connection];
 
         def status: WsRouteStatus;
-        def closeCode: word[16] = 1006;
+        var closeCode: word[16] = 1006;
         def closeReason: String;
 
-        def maxMessageSize: ArchInt = 1024;
+        var maxMessageSize: ArchInt = 1024;
         def fragmentBuffer: Array[Char];
-        def fragmentBufferGrowSize: ArchInt = 0;
+        var fragmentBufferGrowSize: ArchInt = 0;
         def fragmentOpcode: Int;
-        def isFragmenting: Bool = 0;
+        var isFragmenting: Bool = 0;
 
         handler this.getStatus(): WsRouteStatus {
             return this.status;
@@ -56,10 +56,10 @@
         }
 
         handler this.appendFragment(data: CharsPtr, length: ArchInt) {
-            def currentLength: ArchInt = this.fragmentBuffer.getLength();
-            def newLength: ArchInt = currentLength + length;
+            var currentLength: ArchInt = this.fragmentBuffer.getLength();
+            var newLength: ArchInt = currentLength + length;
             if this.fragmentBufferGrowSize != 0 and newLength > this.fragmentBuffer.getBufSize() {
-                def growSize: ArchInt = this.fragmentBufferGrowSize;
+                var growSize: ArchInt = this.fragmentBufferGrowSize;
                 if growSize < length growSize = length;
                 this.fragmentBuffer.reserve(this.fragmentBuffer.getBufSize() + growSize);
             }
@@ -92,9 +92,9 @@
             this.closeCode = statusCode;
             this.closeReason = reasonMessage;
 
-            def reasonLen : Int = String.getLength(reasonMessage);
+            var reasonLen : Int = String.getLength(reasonMessage);
 
-            def payloadLen : Int = 2 + reasonLen;
+            var payloadLen : Int = 2 + reasonLen;
 
             if (payloadLen > 125) {
                 reasonLen = 123;        // 125 - 2 bytes for the status code
@@ -130,7 +130,7 @@
             if (dataLen~cast[Int] >= 2) {
                 this.closeCode = ((data~cnt(0)~cast[word[16]]) << 8) | data~cnt(1)~cast[word[16]];
                 if (dataLen~cast[Int] > 2) {
-                    def reasonLen: Int = (dataLen~cast[Int] - 2);
+                    var reasonLen: Int = (dataLen~cast[Int] - 2);
                     this.closeReason = String(data + 2, reasonLen);
                 }
             } else {
@@ -154,13 +154,13 @@
         }
 
         handler this.onFrame(bits: Int, data: CharsPtr, dataLen: ArchWord): Int {
-            def opcode : Int = bits & 0x0F;
-            def fin: Bool = (bits & 0x80) != 0;
+            var opcode : Int = bits & 0x0F;
+            var fin: Bool = (bits & 0x80) != 0;
 
             // Safe to cast: CivetWeb rejects any frame exceeding ~2 GiB (0x7FFF0000),
             // which is within ArchInt's range, so this cast can't overflow or go negative.
 
-            def signedDataLen : ArchInt = dataLen~cast[ArchInt];
+            var signedDataLen : ArchInt = dataLen~cast[ArchInt];
 
             if opcode == 1 or opcode == 2 {
                 if (this.isFragmenting) {
@@ -179,7 +179,7 @@
                 this.appendFragment(data, signedDataLen);
 
                 if (fin) {
-                    def isBinary : Bool = this.fragmentOpcode == 2;
+                    var isBinary : Bool = this.fragmentOpcode == 2;
                     this.onData(this.fragmentBuffer, isBinary);
                     this.fragmentBuffer.clear();
                 } else {
@@ -202,7 +202,7 @@
                 this.appendFragment(data, signedDataLen);
 
                 if (fin) {
-                    def isBinary : Bool = this.fragmentOpcode == 2;
+                    var isBinary : Bool = this.fragmentOpcode == 2;
                     this.onData(this.fragmentBuffer, isBinary);
                     this.fragmentBuffer.clear();
                     this.isFragmenting = 0;

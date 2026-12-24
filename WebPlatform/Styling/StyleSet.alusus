@@ -25,11 +25,11 @@
         @injection def mainStyle: Style;
         def otherStyles: Map[String, Style];
         // The name of the css class holding these styles.
-        def id: String = getNewId();
-        def selector: String = String(".") + id;
+        var id: String = getNewId();
+        var selector: String = String(".") + id;
         // The handle of the `style` element holding the css rules, if not inlined.
-        def styleElement: ArchInt = DomHandle.NONE;
-        def buildCounter: Int = 0;
+        var styleElement: ArchInt = DomHandle.NONE;
+        var buildCounter: Int = 0;
         def onInlineStyle: closure (css: String);
 
         handler this~init() {
@@ -58,7 +58,7 @@
         handler this(count: Int, selectors: ...[CharsPtr, 1]): ref[Style] {
             def fullSelector: String;
             while count-- > 0 {
-                def selector: CharsPtr = selectors~next_arg[CharsPtr];
+                var selector: CharsPtr = selectors~next_arg[CharsPtr];
                 if String.compare(selector, ">>$", 3) == 0 {
                     fullSelector += " ";
                     selector = selector + 3;
@@ -87,7 +87,7 @@
             }
 
             return this.otherStyles(fullSelector)~use_in(style) {
-                def completeSelector: String = this.selector + fullSelector;
+                var completeSelector: String = this.selector + fullSelector;
                 onUpdated = closure() {
                     if this.buildCounter == 0 return;
                     setStyleRule(this.styleElement, completeSelector, style.getCssString());
@@ -138,8 +138,8 @@
             style.inUse = true;
         }
 
-        handler this_type(): SrdRef[StyleSet] {
-            return SrdRef[StyleSet].construct();
+        handler this_type(): SRef[StyleSet] {
+            return SRef[StyleSet].construct();
         }
     }
 

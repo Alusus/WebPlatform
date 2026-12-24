@@ -24,7 +24,7 @@ This modifier needs the following arguments:
 @beEndpoint["GET", "/messages"]
 func getMessages (conn: ptr[Http.Connection]) {
     // concatenate the messages with a line break between them.
-    def response: String = String.merge(messages, "<br>");
+    var response: String = String.merge(messages, "<br>");
     // add the required headers
     Http.print(conn, "HTTP/1.1 200 Ok\r\n");
     Http.print(conn, "Content-Type: text/plain\r\n");

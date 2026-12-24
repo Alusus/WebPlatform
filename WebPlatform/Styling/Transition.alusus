@@ -19,9 +19,9 @@
 
 @merge module WebPlatform {
     class Transition {
-        def duration: Float = 0;
+        var duration: Float = 0;
         def fn: String;
-        def delay: Float = 0;
+        var delay: Float = 0;
 
         handler this~init() {}
 
@@ -45,11 +45,11 @@
             this.delay = value.delay;
         }
 
-        handler this == ref[Transition] : bool {
-            return this.duration = value.duration && this.fn == value.fn && this.delay == value.delay;
+        handler this == ref[Transition] : Bool {
+            return this.duration == value.duration && this.fn == value.fn && this.delay == value.delay;
         }
 
-        handler this != ref[Transition] : bool {
+        handler this != ref[Transition] : Bool {
             return !(this == value);
         }
 

@@ -28,8 +28,8 @@
 
         defineProperty[inputType, InputType, String];
         defineProperty[placeholder, Placeholder, String];
-        defineProperty[ariaHidden, AriaHidden, bool];
-        defineProperty[disabled, Disabled, bool];
+        defineProperty[ariaHidden, AriaHidden, Bool];
+        defineProperty[disabled, Disabled, Bool];
 
         def _text: String;
         def _textModified: Bool(false);
@@ -54,14 +54,14 @@
             return this.getText();
         }
 
-        def onChanged: DomEventSignal[Input, Int];
-        def onChangedId: ArchInt = -1;
-        def onInput: DomEventSignal[Input, Int];
-        def onInputId: ArchInt = -1;
-        def onKeyPress: DomEventSignal[Input, String];
-        def onKeyPressId: ArchInt = -1;
-        def onKeyUp: DomEventSignal[Input, String];
-        def onKeyUpId: ArchInt = -1;
+        var onChanged: DomEventSignal[Input, Int];
+        var onChangedId: ArchInt = -1;
+        var onInput: DomEventSignal[Input, Int];
+        var onInputId: ArchInt = -1;
+        var onKeyPress: DomEventSignal[Input, String];
+        var onKeyPressId: ArchInt = -1;
+        var onKeyUp: DomEventSignal[Input, String];
+        var onKeyUpId: ArchInt = -1;
 
         //---------
         // Handlers
@@ -159,12 +159,12 @@
                 }
                 setElementAttribute(this.id, "type", this.inputType);
                 setElementAttribute(this.id, "placeholder", this.placeholder);
-                if this.ariaHidden == true {
+                if this.ariaHidden {
                     setElementAttribute(this.id, "aria-hidden", "true");
                 } else {
                     removeElementAttribute(this.id, "aria-hidden");
                 }
-                if this.disabled == true {
+                if this.disabled {
                     setElementAttribute(this.id, "disabled", "true");
                 } else {
                     removeElementAttribute(this.id, "disabled");
@@ -175,13 +175,13 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Input] {
-            def r: SrdRef[Input];
+        handler this_type(): SRef[Input] {
+            var r: SRef[Input];
             r.alloc()~init();
             return r;
         }
-        handler this_type(t : String): SrdRef[Input] {
-            def r: SrdRef[Input];
+        handler this_type(t : String): SRef[Input] {
+            var r: SRef[Input];
             r.alloc()~init(t);
             return r;
         }

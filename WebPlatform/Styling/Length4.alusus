@@ -24,21 +24,21 @@
     // elements with four values, like the border thickness, padding, margin,
     // etc.
     class Length4 {
-        def top: SrdRef[Length];
-        def right: SrdRef[Length];
-        def bottom: SrdRef[Length];
-        def left: SrdRef[Length];
+        var top: SRef[Length];
+        var right: SRef[Length];
+        var bottom: SRef[Length];
+        var left: SRef[Length];
 
-        handler this~init(v: SrdRef[Length]) {
+        handler this~init(v: SRef[Length]) {
             this.top = this.right = this.bottom = this.left = v;
         }
 
-        handler this~init(v: SrdRef[Length], h: SrdRef[Length]) {
+        handler this~init(v: SRef[Length], h: SRef[Length]) {
             this.top = this.bottom = v;
             this.left = this.right = h;
         }
 
-        handler this~init(t: SrdRef[Length], r: SrdRef[Length], b: SrdRef[Length], l: SrdRef[Length]) {
+        handler this~init(t: SRef[Length], r: SRef[Length], b: SRef[Length], l: SRef[Length]) {
             this.top = t;
             this.right = r;
             this.bottom = b;

@@ -1,7 +1,7 @@
 import "Build";
 import "Apm";
-Apm.importPackage("Alusus/Threading@0.1");
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/Threading@1.0");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -17,7 +17,7 @@ module Backend {
     @beEndpoint["POST", "/messages"]
     func postMessages (conn: ptr[Http.Connection]) {
         def postData: array[Char, 1024];
-        def postDataSize: Int = Http.read(conn, postData~ptr, postData~size);
+        var postDataSize: Int = Http.read(conn, postData~ptr, postData~size);
         Threading.lockMutex(mutex~ptr);
         if messages.getLength() >= MAX_MESSAGES messages.remove(0);
         messages.add(String(postData~ptr, postDataSize));
@@ -28,7 +28,7 @@ module Backend {
     @beEndpoint["GET", "/messages"]
     func getMessages (conn: ptr[Http.Connection]) {
         Threading.lockMutex(mutex~ptr);
-        def response: String = String.merge(messages, "\n");
+        var response: String = String.merge(messages, "\n");
         Threading.unlockMutex(mutex~ptr);
         Http.print(conn, "HTTP/1.1 200 Ok\r\n");
         Http.print(conn, "Content-Type: text/plain\r\n");
@@ -88,8 +88,8 @@ module Frontend {
             };
         }
 
-        handler this_type(link: String, label: String, icon: String): SrdRef[MenuButton] {
-            return SrdRef[MenuButton]().{ alloc()~init(link, label, icon) };
+        handler this_type(link: String, label: String, icon: String): SRef[MenuButton] {
+            return SRef[MenuButton]().{ alloc()~init(link, label, icon) };
         }
     }
 
@@ -150,8 +150,8 @@ module Frontend {
             };
         }
 
-        handler this_type(): SrdRef[Header] {
-            return SrdRef[Header].construct();
+        handler this_type(): SRef[Header] {
+            return SRef[Header].construct();
         }
     }
 
@@ -159,14 +159,14 @@ module Frontend {
         @injection def component: Component;
 
         def onNewEntry: closure (String);
-        def textInput: SrdRef[TextInput];
+        var textInput: SRef[TextInput];
 
-        handler this.width = SrdRef[Length] {
+        handler this.width = SRef[Length] {
             this.view.style.width = value;
             return value;
         }
 
-        handler this.height = SrdRef[Length] {
+        handler this.height = SRef[Length] {
             this.view.style.height = value;
             return value;
         }
@@ -195,7 +195,7 @@ module Frontend {
                         };
                         onKeyUp.connect(closure (widget: ref[TextInput], payload: ref[String]) {
                             if payload == "Shift+Enter" {
-                                def newData: String = String("- ") + widget.getText().trim();
+                                var newData: String = String("- ") + widget.getText().trim();
                                 widget.setText(String());
                                 if not self.onNewEntry.isNull() self.onNewEntry(newData);
                             }
@@ -210,7 +210,7 @@ module Frontend {
                             justify = Justify.CENTER;
                         };
                         onClick.connect(closure (widget: ref[Widget], payload: ref[Int]) {
-                            def newData: String = String("- ") + self.textInput.getText().trim();
+                            var newData: String = String("- ") + self.textInput.getText().trim();
                             self.textInput.setText(String());
                             if not self.onNewEntry.isNull() self.onNewEntry(newData);
                         });
@@ -219,8 +219,8 @@ module Frontend {
             };
         }
 
-        handler this_type(): SrdRef[TextEntry] {
-            return SrdRef[TextEntry].construct();
+        handler this_type(): SRef[TextEntry] {
+            return SRef[TextEntry].construct();
         }
     }
 
@@ -253,7 +253,7 @@ module Frontend {
                         layout = Layout.COLUMN;
                         flex = Flex(1);
                     };
-                    def notificationLabel: SrdRef[Text];
+                    var notificationLabel: SRef[Text];
                     addChildren({
                         Text(String()).{
                             notificationLabel = this;
@@ -272,9 +272,9 @@ module Frontend {
                                 fontSize = Length.pt(20.0);
                             };
                             onFetch = closure (json: Json) {
-                                def status: Int[64] = json("eventData")("status");
+                                var status: Int[64] = json("eventData")("status");
                                 if status >= 200 and status < 300 {
-                                    def data: String = json("eventData")("body");
+                                    var data: String = json("eventData")("body");
                                     if this.getText() != data {
                                         this.setText(data);
                                     }
@@ -375,7 +375,7 @@ func buildChat {
 }
 
 if Process.argCount == 3 {
-    def arg: CharsPtr = Process.args~cnt(Process.argCount - 1);
+    var arg: CharsPtr = Process.args~cnt(Process.argCount - 1);
     if String.isEqual(arg، "build") {
         buildChat();
     } else {

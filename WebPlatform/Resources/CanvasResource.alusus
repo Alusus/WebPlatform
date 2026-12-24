@@ -23,7 +23,7 @@
     // A detached canvas that can be used to generate images dynamically.
     class CanvasResource {
         @injection def drawing: Drawing;
-        def id: ArchInt = 0;
+        var id: ArchInt = 0;
 
         handler this~init() {}
         handler this~init(w: Int, h: Int) {

@@ -49,7 +49,7 @@
     }
 
     macro stringLiteralFromFile [filename] preprocess {
-        def str: String = Fs.readFile(filename);
+        var str: String = Fs.readFile(filename);
         Spp.astMgr.insertAst(Core.Ast.StringLiteral(str));
     }
 }

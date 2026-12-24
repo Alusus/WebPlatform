@@ -10,9 +10,9 @@
 
 ```
 class ImageResource {
-    def id: ArchInt = 0;
-    handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]];
-    handler this.initFromCanvas(canvas: ref[CanvasResource]): SrdRef[Promise[Int]];
+    var id: ArchInt = 0;
+    handler this.load(u: ptr[array[Char]]): SRef[Promise[Int]];
+    handler this.initFromCanvas(canvas: ref[CanvasResource]): SRef[Promise[Int]];
     handler this.getDimensions(): Dimensions;
 }
 ```
@@ -22,7 +22,7 @@ An image resource that can be used with image operations on a canvas.
 #### id
 
 ```
-def id: ArchInt = 0;
+var id: ArchInt = 0;
 ```
 
 a unique identifier to distinguish this resource from the others.
@@ -30,7 +30,7 @@ a unique identifier to distinguish this resource from the others.
 #### load
 
 ```
-handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]];
+handler this.load(u: ptr[array[Char]]): SRef[Promise[Int]];
 ```
 
 this method is used to load the resource from a given path.
@@ -38,7 +38,7 @@ this method is used to load the resource from a given path.
 #### initFromCanvas
 
 ```
-handler this.initFromCanvas(canvas: ref[CanvasResource]): SrdRef[Promise[Int]];
+handler this.initFromCanvas(canvas: ref[CanvasResource]): SRef[Promise[Int]];
 ```
 
 This method is used to initialize the resource from a given canvas.
@@ -55,7 +55,7 @@ this method is used to get the resource's dimensions.
 
 ```
 class CanvasResource {
-    def id: ArchInt = 0;
+    var id: ArchInt = 0;
     handler this.init(w: Int, h: Int);
     handler this.resize(w: Int, h: Int);
 }
@@ -68,7 +68,7 @@ class to learn about the graphical operations supported by this class.
 #### id
 
 ```
-def id: ArchInt = 0;
+var id: ArchInt = 0;
 ```
 
 a unique identifier to distinguish this resource from the others.
@@ -93,8 +93,8 @@ a method used to change the size of the canvas to the given width and height.
 
 ```
 class AudioResource {
-    def id: ArchInt = 0;
-    handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]];
+    var id: ArchInt = 0;
+    handler this.load(u: ptr[array[Char]]): SRef[Promise[Int]];
     handler this.play(loop: Bool);
     handler this.play(loop: Bool, stopPrevious: Bool);
     handler this.stop();
@@ -111,7 +111,7 @@ A class used for audio resources.
 #### id
 
 ```
-def id: ArchInt = 0;
+var id: ArchInt = 0;
 ```
 
 a unique identifier to distinguish this resource from the others.
@@ -119,7 +119,7 @@ a unique identifier to distinguish this resource from the others.
 #### load
 
 ```
-handler this.load(u: ptr[array[Char]]): SrdRef[Promise[Int]];
+handler this.load(u: ptr[array[Char]]): SRef[Promise[Int]];
 ```
 
 loads the resource with the given path.

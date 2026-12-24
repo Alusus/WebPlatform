@@ -66,12 +66,12 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(u: String): SrdRef[Image] {
-            def r: SrdRef[Image];
+        handler this_type(u: String): SRef[Image] {
+            var r: SRef[Image];
             r.alloc()~init(u);
             return r;
         }
-        handler this_type(): SrdRef[Image] {
+        handler this_type(): SRef[Image] {
             return Image(String());
         }
     }

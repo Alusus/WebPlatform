@@ -27,8 +27,8 @@
         // Properties
         defineProperty[sourceArray, SourceArray, Array[VideoSource]];
         defineProperty[trackArray, TrackArray, Array[VideoTrack]];
-        defineProperty[controls, Controls, bool];
-        defineProperty[autoplay, Autoplay, bool];
+        defineProperty[controls, Controls, Bool];
+        defineProperty[autoplay, Autoplay, Bool];
 
 
         //---------
@@ -60,10 +60,10 @@
         handler (this:Widget).update() set_ptr {
             if this.id != DomHandle.NONE {
                 this.updateCommon();
-                if this.controls == true setElementAttribute(this.id, "controls", "controls");
-                if this.autoplay == true { setElementAttribute(this.id, "autoplay", "autoplay"); setElementAttribute(this.id, "muted", "muted"); }
-                def i: Int = 0;
-                def htmlVal: String="";
+                if this.controls setElementAttribute(this.id, "controls", "controls");
+                if this.autoplay { setElementAttribute(this.id, "autoplay", "autoplay"); setElementAttribute(this.id, "muted", "muted"); }
+                var i: Int = 0;
+                var htmlVal: String="";
                 for i=0,i<this.sourceArray.getLength() , i+=1{
                     htmlVal += String.format(
                         "<source src=\"%s\" type=\"video/%s\">",
@@ -76,7 +76,7 @@
                         "<track src=\"%s\" kind=\"%s\" srclang=\"%s\" label=\"%s\">",
                         this.trackArray(i).src.replace("\"", "\\\"").buf,
                         this.trackArray(i).kind.buf,
-                        this.trackArray(i).srclang.buf,
+                        this.trackArray(i).srcLang.buf,
                         this.trackArray(i).label.buf,
                     );
                 }
@@ -88,8 +88,8 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Video] {
-            def r: SrdRef[Video];
+        handler this_type(): SRef[Video] {
+            var r: SRef[Video];
             r.alloc()~init();
             return r;
         }
@@ -99,8 +99,8 @@
     // VideoSource
     // Video source used by the Video wiedget.
     class VideoSource {
-        def src: String = "";
-        def videoType: String = "";
+        var src: String = "";
+        var videoType: String = "";
 
         handler this~init() {}
         handler this~init(src : String , videoType : String) {
@@ -114,35 +114,30 @@
             this.src = value.src;
             this.videoType = value.videoType;
         }
-        handler this == ref[VideoSource] : bool {
+        handler this == ref[VideoSource] : Bool {
             if (this.src==value.src )
                 return true;
             return false;
         }
-        handler this != ref[VideoSource] : bool {
+        handler this != ref[VideoSource] : Bool {
             return !(this == value);
         }
     }
 
     class VideoTrack {
-        def src: String = "";
-        def kind: String = "";
-        def srclang: String = "";
-        def label: String = "";
-
+        var src: String;
+        var kind: String;
+        var srcLang: String;
+        var label: String;
 
         handler this~init() {}
-        handler this~init(src : String , videoType : String) {
+        handler this~init(src: String, kind: String, srcLang: String, label: String) {
             this.src = src;
-            this.videoType = videoType;
+            this.kind = kind;
+            this.srcLang = srcLang;
+            this.label = label;
         }
-        handler this~init(temp_ref[VideoTrack]) {
-            this = value;
-        }
-        handler this = temp_ref[VideoTrack] {
-            this.src = value.src;
-            this.videoType = value.videoType;
-        }
+        Spp.astMgr.insertCopyHandlers[];
     }
 }
 

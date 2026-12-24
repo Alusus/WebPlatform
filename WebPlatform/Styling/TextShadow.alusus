@@ -19,18 +19,18 @@
 
 @merge module WebPlatform {
     class TextShadow {
-        def offsetX: SrdRef[Length];
-        def offsetY: SrdRef[Length];
-        def blurRadius: SrdRef[Length];
+        var offsetX: SRef[Length];
+        var offsetY: SRef[Length];
+        var blurRadius: SRef[Length];
         def color: Color;
 
         handler this~init() {}
-        handler this~init(ox: SrdRef[Length], oy: SrdRef[Length], c: Color) {
+        handler this~init(ox: SRef[Length], oy: SRef[Length], c: Color) {
             this.offsetX = ox;
             this.offsetY = oy;
             this.color = c;
         }
-        handler this~init(ox: SrdRef[Length], oy: SrdRef[Length], br: SrdRef[Length], c: Color) {
+        handler this~init(ox: SRef[Length], oy: SRef[Length], br: SRef[Length], c: Color) {
             this.offsetX = ox;
             this.offsetY = oy;
             this.blurRadius = br;

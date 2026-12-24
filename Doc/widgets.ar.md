@@ -34,8 +34,8 @@ handler this.id: ArchInt as_ptr;
 handler this.className: ref[String] as_ptr;
 handler this.className = temp_ref[String] as ptr;
 
-handler this.style: SrdRef[StyleSet] as_ptr;
-handler this.style = SrdRef[StyleSet] as_ptr;
+handler this.style: SRef[StyleSet] as_ptr;
+handler this.style = SRef[StyleSet] as_ptr;
 ```
 
 </div>
@@ -86,8 +86,8 @@ handler this.className = temp_ref[String] as ptr;
 <div dir=ltr>
 
 ```
-handler this.style: SrdRef[StyleSet] as_ptr;
-handler this.style = SrdRef[StyleSet] as_ptr;
+handler this.style: SRef[StyleSet] as_ptr;
+handler this.style = SRef[StyleSet] as_ptr;
 ```
 
 </div>
@@ -359,7 +359,7 @@ handler this.scrollIntoView();
 
 #### المتغيرات
 
-* `فروع` (`children`): `مـصفوفة[سـندنا[ضـبيطة]]` (`Array[SrdRef[Widget]]`). مصفوفة تحمل الضبيطات التي يحويها هذا الصنف.
+* `فروع` (`children`): `مـصفوفة[سـندنا[ضـبيطة]]` (`Array[SRef[Widget]]`). مصفوفة تحمل الضبيطات التي يحويها هذا الصنف.
 
 #### العمليات
 
@@ -372,7 +372,7 @@ handler this.scrollIntoView();
 <div dir=ltr>
 
 ```
-handler this.addChildren (count: Int, children: ...temp_ref[SrdRef[Widget]]);
+handler this.addChildren (count: Int, children: ...temp_ref[SRef[Widget]]);
 ```
 
 </div>
@@ -394,7 +394,7 @@ handler this.addChildren (count: Int, children: ...temp_ref[SrdRef[Widget]]);
 <div dir=ltr>
 
 ```
-handler this.insertChild (index: Int, child: SrdRef[Widget]);
+handler this.insertChild (index: Int, child: SRef[Widget]);
 ```
 
 </div>
@@ -416,7 +416,7 @@ handler this.insertChild (index: Int, child: SrdRef[Widget]);
 <div dir=ltr>
 
 ```
-handler this.removeChildren (count: Int, children: ...temp_ref[SrdRef[Widget]]);
+handler this.removeChildren (count: Int, children: ...temp_ref[SRef[Widget]]);
 ```
 
 </div>
@@ -460,9 +460,9 @@ handler this.removeAllChildren ();
 
 #### الخصال
 
-* `عرض_الصورة` (`bitmapWidth`): `سـندنا[مـسافة]` (`SrdRef[Length]`). عرض مساحة الرسم التي نريدها.
+* `عرض_الصورة` (`bitmapWidth`): `سـندنا[مـسافة]` (`SRef[Length]`). عرض مساحة الرسم التي نريدها.
 
-* `طول_الصورة` (`bitmapHeight`): `سـندنا[مـسافة]` (`SrdRef[Length]`). طول مساحة الرسم التي نريدها.
+* `طول_الصورة` (`bitmapHeight`): `سـندنا[مـسافة]` (`SRef[Length]`). طول مساحة الرسم التي نريدها.
 
 ### صـورة (Image)
 
@@ -480,8 +480,8 @@ handler this.removeAllChildren ();
 
 * `مصفوفة_مصدر` (`sourceArray`): `مصفوفة [مـصدر_فيديو]` (` Array[VideoSource]`). المصادر والانواع للفيديو.
 * `مصفوفة_مسار` (`trackArray`): `مصفوفة [مـسار_فيديو]` (` Array[VideoTrack]`). المسارات والترجمات للفيديو.
-* `التحكمات` (`controls`): `ثنائي` (` bool`). اظهار ازرار التحكم في الفيدو او عدم اظهاررها.
-* `التشغيل_التلقائي` (`autoplay`): `ثنائي` (` bool`). تشغيل الفيديو بشكل تلقائي او عدم تشغيله.
+* `التحكمات` (`controls`): `ثـنائي` (`Bool`). اظهار ازرار التحكم في الفيدو او عدم اظهاررها.
+* `التشغيل_التلقائي` (`autoplay`): `ثـنائي` (`Bool`). تشغيل الفيديو بشكل تلقائي او عدم تشغيله.
 
 ### مـصدر_فيديو VideoSource
 
@@ -531,7 +531,7 @@ handler this.removeAllChildren ();
 <div dir=ltr>
 
 ```
-handler this.setChild (child: temp_ref[SrdRef[Image]]);
+handler this.setChild (child: temp_ref[SRef[Image]]);
 ```
 
 </div>
@@ -755,7 +755,7 @@ def onKeyUp: DomEventSignal[TextInput, String];
 
 * `قيمة_وصفية` (`placeholder`): `نـص` (`String`). قيمة تظهر قبل أن يقوم المستخدم بالإدخال لتوضيح ما يجب إدخاله.
 
-* `معطل` (`disabled`): ثـنائي (`bool`). إن كانت قيمتها 1 ستُعطل الضبيطة بحيث لا يستطيع المستخدم تغيير قيمتها.
+* `معطل` (`disabled`): ثـنائي (`Bool`). إن كانت قيمتها 1 ستُعطل الضبيطة بحيث لا يستطيع المستخدم تغيير قيمتها.
 
 #### الأحداث
 
@@ -835,7 +835,7 @@ def onKeyUp: DomEventSignal[Input, String];
 
 #### الخصال
 
-* `العناصر` (`items`): `تـطبيق[نـص، نـص]` (`Map[String, String]`). الخيارات التي نريد المستخدم أن يختار منها.
+* `العناصر` (`items`): `مـعجم[نـص، نـص]` (`Map[String, String]`). الخيارات التي نريد المستخدم أن يختار منها.
 
 #### الأحداث
 
@@ -897,7 +897,7 @@ handler this.selectValue(newValue: String);
 
 * `العنوان` (`url`): `نـص` (`String`). العنوان الذي يأخذنا إليه النقر على العنصر.
 
-* `فرع` (`child`): `سـندنا[ضـبيطة]` (`SrdRef[Widget]`). العنصر المحتوى ضمن الارتباط التشعبي، مثلاً
+* `فرع` (`child`): `سـندنا[ضـبيطة]` (`SRef[Widget]`). العنصر المحتوى ضمن الارتباط التشعبي، مثلاً
   يمكن أن يحوي عنصر صورة، بحيث الضغط عليها يأخذنا إلى الرابط.
 
 * `لسان_جديد` (`newTab`): `ثـنائي` (`Bool`). خصلة تحدد ما إذا كان النقر على الرابط يفتح الموقع
@@ -914,7 +914,7 @@ handler this.selectValue(newValue: String);
 <div dir=ltr>
 
 ```
-handler this.setChild (child: temp_ref[SrdRef[Widget]]);
+handler this.setChild (child: temp_ref[SRef[Widget]]);
 ```
 
 </div>

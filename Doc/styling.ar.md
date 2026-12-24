@@ -258,7 +258,7 @@ handler [styleProp: ast] this.remove();
             النسق = نـسق._عمود_؛
         }؛
         // مكونات الضبيطة و التي نعتبرها فروع للضبيطة
-        أضف_فروع({
+        أضف_فروعا({
             // هنا سيكون لدينا فقط نص يوضح أننا ننشأ مثال عن المرسم
             كـتابة(نـص("أمثلة منصة ويب الأسس - مرسم")).{ الطراز.{
                 لون_الخط = لـون("fff")؛
@@ -276,7 +276,7 @@ handler [styleProp: ast] this.remove();
 <div dir=ltr>
 
 ```
-func createHeader (): SrdRef[Widget] {
+func createHeader (): SRef[Widget] {
     // هنا نقوم بإنشاء مساحة مستطيلة لوضع مكونات الضبيطة ضمنها
     return Box({}).{
         // الأطرزة المستعملة لهذه الضبيطة
@@ -303,7 +303,7 @@ func createHeader (): SrdRef[Widget] {
                 margin = Length4.pt(5, 15);
             } },
         });
-    }~cast[SrdRef[Widget]];
+    }~cast[SRef[Widget]];
 }
 ```
 
@@ -458,7 +458,7 @@ def StateSelector: {
     الطراز({ مـحدد_حالة._حوم_, ">>icon" }).{
         الطول = مـسافة.نقاط(20)؛
     }
-    أضف_فروع({
+    أضف_فروعا({
         // ضبيطة رابط
         // و الذي يحوي على ضبيطة فرعية هي صورة
         ارتـباط_تشعبي(رابط, صـورة().{
@@ -519,7 +519,7 @@ Box({}).{
 ```
 صنف تـحريك {
     عملية هذا.حدد(مدة_كلية: عـائم، أطرزة: مـصفوفة[طـراز])؛
-    عملية هذا.حدد(مدة_كلية: عـائم، أطرزة: تـطبيق[عـائم، طـراز])؛
+    عملية هذا.حدد(مدة_كلية: عـائم، أطرزة: مـعجم[عـائم، طـراز])؛
 }
 ```
 
@@ -540,7 +540,7 @@ class Animation {
 
 ```
 عملية هذا.حدد(مدة_كلية: عـائم، أطرزة: مـصفوفة[طـراز])؛
-عملية هذا.حدد(مدة_كلية: عـائم، أطرزة: تـطبيق[عـائم، طـراز])؛
+عملية هذا.حدد(مدة_كلية: عـائم، أطرزة: مـعجم[عـائم، طـراز])؛
 ```
 
 <div dir=ltr>
@@ -554,7 +554,7 @@ handler this.set(totalDuration: Float, styles: Map[Float, Style]);
 
 وظيفة للقيام بتحديد التحريك الذي نريده.
 
-هنالك نسختان من هذه الطريقة، واحدة تقبل الأنماط على شكل مصفوفة و الأخرى على شكل تـطبيق تمثل مفاتيحه
+هنالك نسختان من هذه الطريقة، واحدة تقبل الأنماط على شكل مصفوفة و الأخرى على شكل مـعجم تمثل مفاتيحه
 الوقت الذي يُطبق فيه الطراز المعرف في القيمة المقابلة لذلك المفتاح.
 
 ### أبـعاد (Dimensions)
@@ -641,11 +641,11 @@ class Rectangle {
 
 ```
 صنف لـون {
-    عرف أحمر: صـحيح = 0؛
-    عرف أخضر: صـحيح = 0؛
-    عرف أزرق: صـحيح = 0؛
-    عرف شفافية: صـحيح = 0؛
-    عرف حول_لنص: لقب toString؛
+    متغير أحمر: صـحيح = 0؛
+    متغير أخضر: صـحيح = 0؛
+    متغير أزرق: صـحيح = 0؛
+    متغير شفافية: صـحيح = 0؛
+    ترجمة ar حول_لنص: toString؛
 }
 ```
 
@@ -653,10 +653,10 @@ class Rectangle {
 
 ```
 class Color {
-    def red: Int = 0;
-    def green: Int = 0;
-    def blue: Int = 0;
-    def alpha: Int = 0;
+    var red: Int = 0;
+    var green: Int = 0;
+    var blue: Int = 0;
+    var alpha: Int = 0;
 }
 ```
 
@@ -667,7 +667,7 @@ class Color {
 #### أحمر (red)
 
 ```
-عرف أحمر: صـحيح = 0؛
+متغير أحمر: صـحيح = 0؛
 ```
 
 <div dir=ltr>
@@ -683,7 +683,7 @@ def red: Int;
 #### أخضر (green)
 
 ```
-عرف أخضر: صـحيح = 0؛
+متغير أخضر: صـحيح = 0؛
 ```
 
 <div dir=ltr>
@@ -699,7 +699,7 @@ def green: Int;
 #### أزرق (blue)
 
 ```
-عرف أزرق: صـحيح = 0؛
+متغير أزرق: صـحيح = 0؛
 ```
 
 <div dir=ltr>
@@ -715,7 +715,7 @@ def blue: Int;
 #### شفافية (alpha)
 
 ```
-عرف شفافية: صـحيح = 0؛
+متغير شفافية: صـحيح = 0؛
 ```
 
 <div dir=ltr>
@@ -757,7 +757,7 @@ def alpha: Int;
 * `موروث` (`inherit`) قيمة "inherit" من CSS.
 
 كل من وحدات القياس هذه دالة تستخدم لإنشاء كائن جديد من صنف `مـسافة` وإعطائه قيمة المسافة الممررة كمعطى للدالة.
-القيمة المُرجعة من هذه الدالات من صنف `سـندنا[مـسافة]` (`SrdRef[Length]`).
+القيمة المُرجعة من هذه الدالات من صنف `سـندنا[مـسافة]` (`SRef[Length]`).
 على سبيل المثال:
 
 ```
@@ -818,7 +818,7 @@ handler this.toString(): String;
 * `موروث` (`inherit`) قيمة "inherit" من CSS.
 
 كل من وحدات القياس هذه دالة تستخدم لإنشاء كائن جديد من صنف `مـسافة4` وإعطائه قيم المسافة الممررة
-كمعطيات للدالة. القيمة المُرجعة من هذه الدالات من صنف `سـندنا[مـسافة4]` (`SrdRef[Length4]`).
+كمعطيات للدالة. القيمة المُرجعة من هذه الدالات من صنف `سـندنا[مـسافة4]` (`SRef[Length4]`).
 على سبيل المثال:
 
 ```
@@ -854,7 +854,7 @@ Length4.pt(10, 20, 30, 40); // Creates an object with value top = 50 points, rig
 ```
 // Create Length4 and give it 50 points for vertical values (top and bottom)
 // and 30 pixels for horizontal values (left and right).
-SrdRef[Length4]().{ alloc()~init(Length.pt(50), Length.px(30)) }
+SRef[Length4]().{ alloc()~init(Length.pt(50), Length.px(30)) }
 ```
 
 </div>
@@ -863,9 +863,9 @@ SrdRef[Length4]().{ alloc()~init(Length.pt(50), Length.px(30)) }
 
 ```
 صنف انـتقال {
-    عرف المدة: عـائم = 0؛
+    متغير المدة: عـائم = 0؛
     عرف الدالة: نـص؛
-    عرف التأخير: عـائم = 0؛
+    متغير التأخير: عـائم = 0؛
     عملية هذا.حول_لنص(): نـص؛   
 }
 ```
@@ -874,9 +874,9 @@ SrdRef[Length4]().{ alloc()~init(Length.pt(50), Length.px(30)) }
 
 ```
 class Transition {
-    def duration: Float = 0;
+    var duration: Float = 0;
     def fn: String;
-    def delay: Float = 0;
+    var delay: Float = 0;
     handler this.toString(): String;
 }
 ```
@@ -888,13 +888,13 @@ class Transition {
 #### المدة (duration)
 
 ```
-عرف المدة: عـائم = 0؛
+متغير المدة: عـائم = 0؛
 ```
 
 <div dir=ltr>
 
 ```
-def duration: Float = 0;
+var duration: Float = 0;
 ```
 
 </div>
@@ -920,13 +920,13 @@ def fn: String;
 #### التأخير (delay)
 
 ```
-عرف التأخير: عـائم = 0؛
+متغير التأخير: عـائم = 0؛
 ```
 
 <div dir=ltr>
 
 ```
-def delay: Float = 0;
+var delay: Float = 0;
 ```
 
 </div>
@@ -1102,14 +1102,14 @@ func translate(x: ref[Length], y: ref[Length], z: ref[Length]): String;
 
 ```
 class Background {
-    handler this_type(c: ref[Color]): SrdRef[Background];
+    handler this_type(c: ref[Color]): SRef[Background];
     handler this_type(
             u: String, repX: Bool, repY: Bool,
             pos: ref[BackgroundPosition],
             s: ref[BackgroundSize]
-        ): SrdRef[Background];
-    handler this_type(degree: Int, count: Int, args: ...any): SrdRef[Background];
-    handler this_type(v : String): SrdRef[Background];
+        ): SRef[Background];
+    handler this_type(degree: Int, count: Int, args: ...any): SRef[Background];
+    handler this_type(v : String): SRef[Background];
 }
 ```
 
@@ -1189,20 +1189,20 @@ handler this.toString(): String;
 ```
 class BoxShadow {
     handler this~init();
-    handler this~init(offsetX: SrdRef[Length], offsetY: SrdRef[Length], color: Color);
+    handler this~init(offsetX: SRef[Length], offsetY: SRef[Length], color: Color);
     handler this~init(
-        offsetX: SrdRef[Length],
-        offsetY: SrdRef[Length],
-        blurRadius: SrdRef[Length],
-        spreadRadius: SrdRef[Length],
+        offsetX: SRef[Length],
+        offsetY: SRef[Length],
+        blurRadius: SRef[Length],
+        spreadRadius: SRef[Length],
         color: Color
     );
     handler this~init(
         inset: Bool,
-        offsetX: SrdRef[Length],
-        offsetY: SrdRef[Length],
-        blurRadius: SrdRef[Length],
-        spreadRadius: SrdRef[Length],
+        offsetX: SRef[Length],
+        offsetY: SRef[Length],
+        blurRadius: SRef[Length],
+        spreadRadius: SRef[Length],
         color: Color
     );
     handler this.toString(): String;
@@ -1249,11 +1249,11 @@ handler this.toString(): String;
 ```
 class TextShadow {
     handler this~init();
-    handler this~init(offsetX: SrdRef[Length], offsetY: SrdRef[Length], color: Color);
+    handler this~init(offsetX: SRef[Length], offsetY: SRef[Length], color: Color);
     handler this~init(
-        offsetX: SrdRef[Length],
-        offsetY: SrdRef[Length],
-        blurRadius: SrdRef[Length],
+        offsetX: SRef[Length],
+        offsetY: SRef[Length],
+        blurRadius: SRef[Length],
         color: Color
     );
     handler this.toString(): String;

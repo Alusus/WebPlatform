@@ -86,7 +86,7 @@ an existing one.
 
 ```
 class DomEventSignal [ownerType: type, payloadType: type] {
-    def defaultPrevented: Bool = false;
+    var defaultPrevented: Bool = false;
 }
 ```
 
@@ -95,7 +95,7 @@ This class is derived from `Signal` and is used for DOM events.
 #### defaultPrevented
 
 ```
-def defaultPrevented: Bool = false;
+var defaultPrevented: Bool = false;
 ```
 
 Specifies if the default action should be executed or skipped.

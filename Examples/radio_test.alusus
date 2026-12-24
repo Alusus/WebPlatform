@@ -1,6 +1,6 @@
 import "Srl/Console";
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -15,8 +15,8 @@ use WebPlatform;
 @uiEndpoint["/"]
 @title["WebPlatform Example - Radio Buttons"]
 func main {
-    def selectedColorText: SrdRef[Text];
-    def selectedSportText: SrdRef[Text];
+    var selectedColorText: SRef[Text];
+    var selectedSportText: SRef[Text];
 
     // Build the view
     Window.instance.style.{
@@ -108,7 +108,7 @@ func main {
             },
 
             Text(String("Selected Color: Red")).{
-                selectedColorText = this~cast[SrdRef[Text]];
+                selectedColorText = this~cast[SRef[Text]];
                 style.{
                     fontSize = Length.pt(16.0);
                     margin = Length4.pt(20, 0, 0, 0);
@@ -186,7 +186,7 @@ func main {
             },
 
             Text(String("Selected Sport: Football")).{
-                selectedSportText = this~cast[SrdRef[Text]];
+                selectedSportText = this~cast[SRef[Text]];
                 style.{
                     fontSize = Length.pt(16.0);
                     margin = Length4.pt(20, 0, 0, 0);

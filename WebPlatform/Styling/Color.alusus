@@ -19,10 +19,10 @@
 
 @merge module WebPlatform {
     class Color {
-        def red: Int = 0;
-        def green: Int = 0;
-        def blue: Int = 0;
-        def alpha: Int = 0;
+        var red: Int = 0;
+        var green: Int = 0;
+        var blue: Int = 0;
+        var alpha: Int = 0;
 
         handler this~init() {}
         handler this~init(r: Int, g: Int, b: Int) {
@@ -67,17 +67,17 @@
             this.blue = value.blue;
             this.alpha = value.alpha;
         }
-        handler this == ref[Color] : bool {
+        handler this == ref[Color] : Bool {
             if(this.red==value.red && this.green==value.green && this.blue==value.blue && this.alpha==value.alpha)
                 return true;
             return false;
         }
-        handler this != ref[Color] : bool {
+        handler this != ref[Color] : Bool {
             return !(this == value);
         }
 
         handler this.convertHexToDecimal(count: Int, letters: ...Char): Int {
-            def result: Int = 0;
+            var result: Int = 0;
             while count-- > 0 {
                 result *= 16;
                 result += String.parseHexDigit(letters~next_arg[Char]);

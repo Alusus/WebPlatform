@@ -466,7 +466,7 @@ function sendRequest (
 ): ArchInt;
 function sendRequest (
     method: ptr[Char], uri: ptr[Char], headers: ptr[Char], body: ptr[Char], timeoutInMs: Int
-): SrdRef[Promise[Json]];
+): SRef[Promise[Json]];
 ```
 
 </div>
@@ -515,7 +515,7 @@ function cancelRequest (requestId: ArchInt);
 <div dir=ltr>
 
 ```
-function loadFont (fontName: ptr[Char], url: ptr[Char]): SrdRef[Promise[Int]];
+function loadFont (fontName: ptr[Char], url: ptr[Char]): SRef[Promise[Int]];
 ```
 
 </div>
@@ -534,7 +534,7 @@ function loadFont (fontName: ptr[Char], url: ptr[Char]): SrdRef[Promise[Int]];
 <div dir=ltr>
 
 ```
-function loadJsScript (url: ptr[Char]): SrdRef[Promise[Int]];
+function loadJsScript (url: ptr[Char]): SRef[Promise[Int]];
 ```
 
 </div>
@@ -571,7 +571,7 @@ function callCustomJsFn (fnName: ptr[Char], arg: ptr[Char]): ptr[Char];
 <div dir=ltr>
 
 ```
-function callCustomAsyncJsFn (fnName: ptr[Char], arg: ptr[Char]): SrdRef[Promise[String]];
+function callCustomAsyncJsFn (fnName: ptr[Char], arg: ptr[Char]): SRef[Promise[String]];
 ```
 
 </div>
@@ -591,7 +591,7 @@ function callCustomAsyncJsFn (fnName: ptr[Char], arg: ptr[Char]): SrdRef[Promise
 <div dir=ltr>
 
 ```
-function requestWakeLock (): SrdRef[Promise[Bool]];
+function requestWakeLock (): SRef[Promise[Bool]];
 ```
 
 </div>
@@ -608,7 +608,7 @@ function requestWakeLock (): SrdRef[Promise[Bool]];
 <div dir=ltr>
 
 ```
-function exitWakeLock (): SrdRef[Promise[Bool]];
+function exitWakeLock (): SRef[Promise[Bool]];
 ```
 
 </div>

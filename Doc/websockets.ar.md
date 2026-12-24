@@ -379,14 +379,14 @@ handler this.close(statusCode: word[16], reasonMessage: CharsPtr);
 #### رمز_الإغلاق وسبب_الإغلاق (closeCode / closeReason)
 
 ```
-عرف رمز_الإغلاق: word[16] = 1006؛
+متغير رمز_الإغلاق: word[16] = 1006؛
 عرف سبب_الإغلاق: نـص؛
 ```
 
 <div dir=ltr>
 
 ```
-def closeCode: word[16] = 1006;
+var closeCode: word[16] = 1006;
 def closeReason: String;
 ```
 
@@ -491,10 +491,10 @@ handler this.connect(url: CharsPtr, protocols: CharsPtr): Bool;
 تتيح لك `البروتوكولات` (`protocols`) عرض بروتوكولات فرعية، تمامًا كالمعطى الثاني لبانِي `WebSocket` في
 المتصفح. راجع
 [MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/WebSocket#exceptions) للاطلاع على
-القائمة الكاملة لحالات فشل الإنشاء المتزامن — وهذا ما يجعل `اتصل` (`connect`) يُرجع `خطأ` (`false`).
-استدعاء `اتصل` مجددًا أثناء وجود اتصال قائم بالفعل لا يفعل شيئًا ويُرجع `صح` (`true`).
+القائمة الكاملة لحالات فشل الإنشاء المتزامن — وهذا ما يجعل `اتصل` (`connect`) يُرجع `لا` (`false`).
+استدعاء `اتصل` مجددًا أثناء وجود اتصال قائم بالفعل لا يفعل شيئًا ويُرجع `نعم` (`true`).
 
-إرجاع `صح` (`true`) يعني فقط أن محاولة الاتصال قد بدأت — و هذا **لا** يعني أن الاتصال أصبح مفتوحًا
+إرجاع `نعم` (`true`) يعني فقط أن محاولة الاتصال قد بدأت — و هذا **لا** يعني أن الاتصال أصبح مفتوحًا
 بعد. انتظر حدث/منادى الفتح لذلك.
 
 إن كنت تفضّل الحصول على مرجع مخصص على الكومة وقابل للمشاركة بدلًا من قيمة عادية، فإن `أنشئ` (`create`)
@@ -508,14 +508,14 @@ handler this.connect(url: CharsPtr, protocols: CharsPtr): Bool;
 <div dir=ltr>
 
 ```
-func create(url: CharsPtr, protocols: CharsPtr): SrdRef[WsClient];
-func create(url: CharsPtr): SrdRef[WsClient];
+func create(url: CharsPtr, protocols: CharsPtr): SRef[WsClient];
+func create(url: CharsPtr): SRef[WsClient];
 ```
 
 </div>
 
 ```
-عرف مقبس: سـندنا[عـميل_مقبس_ويب] = عـميل_مقبس_ويب.أنشئ("ws://localhost:8060/echo")؛
+متغير مقبس: سـندنا[عـميل_مقبس_ويب] = عـميل_مقبس_ويب.أنشئ("ws://localhost:8060/echo")؛
 إذا مقبس.أهو_عدم() {
     // رابط أو بروتوكولات غير صالحة - لم يبدأ الاتصال
 }
@@ -524,7 +524,7 @@ func create(url: CharsPtr): SrdRef[WsClient];
 <div dir=ltr>
 
 ```
-def ws: SrdRef[WsClient] = WsClient.create("ws://localhost:8060/echo");
+var ws: SRef[WsClient] = WsClient.create("ws://localhost:8060/echo");
 if ws.isNull() {
     // bad URL/protocols - the connection never started
 }
@@ -538,18 +538,18 @@ if ws.isNull() {
 #### متصل (connected)
 
 ```
-عرف متصل: ثـنائي = خطأ؛
+متغير متصل: ثـنائي = لا؛
 ```
 
 <div dir=ltr>
 
 ```
-def connected: Bool = false;
+var connected: Bool = false;
 ```
 
 </div>
 
-قيمته `صح` (`true`) طوال مدة فتح الاتصال (من حدث/منادى الفتح إلى حدث/منادى الإغلاق). تحقق منه قبل
+قيمته `نعم` (`true`) طوال مدة فتح الاتصال (من حدث/منادى الفتح إلى حدث/منادى الإغلاق). تحقق منه قبل
 إرسال البيانات إن لم تكن متأكدًا من حالة الاتصال الحالية.
 
 ### الأحداث
@@ -645,10 +645,10 @@ class WsMessageInfo {
 
 </div>
 
-* `أهو_رقمي` (`isBinary`): `صح` إن أُرسلت الرسالة كبيانات ثنائية، `خطأ` إن أُرسلت كنص.
-* `البيانات_النصية` (`strData`): نص الرسالة. له معنى فقط عندما تكون `أهو_رقمي` بقيمة `خطأ`.
+* `أهو_رقمي` (`isBinary`): `نعم` إن أُرسلت الرسالة كبيانات ثنائية، `لا` إن أُرسلت كنص.
+* `البيانات_النصية` (`strData`): نص الرسالة. له معنى فقط عندما تكون `أهو_رقمي` بقيمة `لا`.
 * `البيانات_الرقمية` / `طول_البيانات_الرقمية` (`binaryData` / `binaryDataLength`): البايتات الخام
-  وطولها. لهما معنى فقط عندما تكون `أهو_رقمي` بقيمة `صح`.
+  وطولها. لهما معنى فقط عندما تكون `أهو_رقمي` بقيمة `نعم`.
 
 راجع [MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/message_event) لمعرفة متى
 يُطلق هذا الحدث بالضبط.
@@ -689,7 +689,7 @@ class WsCloseInfo {
 * `إغلاق_مقصود` (`wasClean`): فيما إذا اكتملت مصافحة الإغلاق بشكل نظيف.
 
 راجع [MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close_event) لمعرفة متى يُطلق
-هذا الحدث بالضبط. بحلول وقت إطلاقه تكون موارد الاتصال قد حُررت بالفعل — تصبح `متصل` بقيمة `خطأ` ولم
+هذا الحدث بالضبط. بحلول وقت إطلاقه تكون موارد الاتصال قد حُررت بالفعل — تصبح `متصل` بقيمة `لا` ولم
 تعد دوال الحالة أدناه صالحة (راجع [الحالة](#الحالة-state)).
 
 ### إرسال البيانات

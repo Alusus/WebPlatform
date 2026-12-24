@@ -11,7 +11,7 @@
 ```
 import "Srl/Math";
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -27,7 +27,7 @@ use WebPlatform;
 def PRIMARY_COLOR: Color("8e50ef");
 
 // a function used to create header widget
-func createHeader (): SrdRef[Widget] {
+func createHeader (): SRef[Widget] {
     // here we create a rectangle area to add the widgets in it
     return Box({}).{
         // styles applied on this widget
@@ -54,7 +54,7 @@ func createHeader (): SrdRef[Widget] {
                 margin = Length4.pt(5, 15);
             } },
         });
-    }~cast[SrdRef[Widget]];
+    }~cast[SRef[Widget]];
 }
 
 // A class to store information about position in the screen 
@@ -90,13 +90,13 @@ func main {
     pos.y = 150;
     def delta: Position;  // a variable to store the movement information
     delta.x = delta.y = 0;
-    def pressed: Bool = 0;  // a variable to store whether we clicked the mouse or not
-    def pointerLocked: Bool = false;  // a variable to store whether the pointer is locked or not
-    def fullscreen: Bool = false;  // a variable to store whether we are in full screen mode or not
-    def gamepadsCount: Int = 0;  // a variable to store the number of gamepads
+    var pressed: Bool = 0;  // a variable to store whether we clicked the mouse or not
+    var pointerLocked: Bool = false;  // a variable to store whether the pointer is locked or not
+    var fullscreen: Bool = false;  // a variable to store whether we are in full screen mode or not
+    var gamepadsCount: Int = 0;  // a variable to store the number of gamepads
 
     // build the view
-    def canvas: SrdRef[Canvas];
+    var canvas: SRef[Canvas];
     // apply some styles on the window
     // here we set the padding and margins to zero
     Window.instance.style.{
@@ -331,7 +331,7 @@ func main {
     dynImg.initFromCanvas(canvasRes);
 
     // animation loop
-    def x: Int = -80;
+    var x: Int = -80;
     // start a timer with 8 seconds period
     startTimer(8000000, closure (
         x: by_ref, img: by_ref, dynImg: by_ref, pos: by_ref, delta: by_ref, pressed: by_ref, gamepadsCount: by_ref
@@ -348,10 +348,10 @@ func main {
         def TEXT: "Alusus";
         canvas.drawText(TEXT, "30px AlususMono", 550, 150);
 
-        def size: Int = Math.sin(3.14 * x / 320.0) * 40 + 100;
-        def y1: Int = Math.sin(3.14 * x / 320.0) * 100 + 400 - size / 2;
-        def y2: Int = Math.cos(3.14 * x / 320.0) * 100 + 400 - size / 2;
-        def alpha: Float = Math.sin(3.14 * x / 80.0) / 4 + 0.75;
+        var size: Int = Math.sin(3.14 * x / 320.0) * 40 + 100;
+        var y1: Int = Math.sin(3.14 * x / 320.0) * 100 + 400 - size / 2;
+        var y2: Int = Math.cos(3.14 * x / 320.0) * 100 + 400 - size / 2;
+        var alpha: Float = Math.sin(3.14 * x / 80.0) / 4 + 0.75;
         canvas.drawImage(img, x, y1, size, size, alpha);
         canvas.drawImage(dynImg, x, y2, size, size, alpha);
 

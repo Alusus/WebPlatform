@@ -23,7 +23,7 @@
     // A rectangular area that contains other widgets.
     class Box {
         @injection def basicWidget: BasicWidget;
-        def children: Array[SrdRef[Widget]];
+        var children: Array[SRef[Widget]];
 
         //---------
         // Handlers
@@ -31,15 +31,15 @@
         handler this~init() {
         }
 
-        handler this.addChildren (count: Int, children: ...temp_ref[SrdRef[Widget]]) {
+        handler this.addChildren (count: Int, children: ...temp_ref[SRef[Widget]]) {
             while count-- > 0 {
-                def child: ref[SrdRef[Widget]](children~next_arg[ref[SrdRef[Widget]]]);
+                var child: ref[SRef[Widget]](children~next_arg[ref[SRef[Widget]]]);
                 this.children.add(child);
                 if this.id != DomHandle.NONE child.build(this.id, DomHandle.NONE);
             }
         }
 
-        handler this.insertChild (index: Int, child: SrdRef[Widget]) {
+        handler this.insertChild (index: Int, child: SRef[Widget]) {
             if index < 0 index = 0
             else if index >= this.children.getLength() {
                 this.addChildren({ child });
@@ -49,9 +49,9 @@
             if this.id != DomHandle.NONE child.build(this.id, this.children(index + 1).id);
         }
 
-        handler this.removeChildren (count: Int, children: ...temp_ref[SrdRef[Widget]]) {
+        handler this.removeChildren (count: Int, children: ...temp_ref[SRef[Widget]]) {
             while count-- > 0 {
-                def child: ref[SrdRef[Widget]](children~next_arg[ref[SrdRef[Widget]]]);
+                var child: ref[SRef[Widget]](children~next_arg[ref[SRef[Widget]]]);
                 def i: Int;
                 for i = 0, i < this.children.getLength(), ++i {
                     if this.children(i).obj~ptr == child.obj~ptr {
@@ -105,14 +105,14 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[Box] {
+        handler this_type(): SRef[Box] {
             return Box({});
         }
 
-        handler this_type(count: Int, args: ...temp_ref[SrdRef[Widget]]): SrdRef[Box] {
-            def r: SrdRef[Box];
+        handler this_type(count: Int, args: ...temp_ref[SRef[Widget]]): SRef[Box] {
+            var r: SRef[Box];
             r.alloc()~init();
-            while count-- > 0 r.addChildren({ args~next_arg[ref[SrdRef[Widget]]] });
+            while count-- > 0 r.addChildren({ args~next_arg[ref[SRef[Widget]]] });
             return r;
         }
     }

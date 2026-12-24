@@ -266,7 +266,7 @@ function sendRequest (
 ): ArchInt;
 function sendRequest (
     method: ptr[Char], uri: ptr[Char], headers: ptr[Char], body: ptr[Char], timeoutInMs: Int
-): SrdRef[Promise[Json]];
+): SRef[Promise[Json]];
 ```
 
 A function to send an HTTP request. The first form of the function invokes the callback (cb) when
@@ -297,7 +297,7 @@ Cancels an ongoing request. The provided ID is the ID obtained from sendRequest.
 ### loadFont
 
 ```
-function loadFont (fontName: ptr[Char], url: ptr[Char]): SrdRef[Promise[Int]];
+function loadFont (fontName: ptr[Char], url: ptr[Char]): SRef[Promise[Int]];
 ```
 
 A function used to load some font.
@@ -308,7 +308,7 @@ A function used to load some font.
 ### loadJsScript
 
 ```
-function loadJsScript (url: ptr[Char]): SrdRef[Promise[Int]];
+function loadJsScript (url: ptr[Char]): SRef[Promise[Int]];
 ```
 
 A function used to load a JavaScript script. This is useful for integrating with third party JS
@@ -331,7 +331,7 @@ Returns `ptr[Char]` the result returned by the called js function.
 ### callCustomAsyncJsFn
 
 ```
-function callCustomAsyncJsFn (fnName: ptr[Char], arg: ptr[Char]): SrdRef[Promise[String]];
+function callCustomAsyncJsFn (fnName: ptr[Char], arg: ptr[Char]): SRef[Promise[String]];
 ```
 
 Calls an async JavaScript function. Useful for calling external libraries.
@@ -343,7 +343,7 @@ Returns the result of the call as a promise because the call is async.
 ### requestWakeLock
 
 ```
-function requestWakeLock (): SrdRef[Promise[Bool]];
+function requestWakeLock (): SRef[Promise[Bool]];
 ```
 
 Requests disabling screen lock while the app is running. Returns true when successful, 0
@@ -352,7 +352,7 @@ when unsuccessful or if the browser does not support this operation.
 ### exitWakeLock
 
 ```
-function exitWakeLock (): SrdRef[Promise[Bool]];
+function exitWakeLock (): SRef[Promise[Bool]];
 ```
 
 Exists the wake lock state. Returns true on success, false on failure or if the browser

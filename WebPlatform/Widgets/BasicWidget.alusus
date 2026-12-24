@@ -113,9 +113,9 @@
         }
 
         macro convertJsonToPayload {
-            def i: Int = 0;
+            var i: Int = 0;
             for i = 0, i < data.getLength(), ++i {
-                def item: Json = data(i);
+                var item: Json = data(i);
                 payload.add(TouchPayload().{
                     identifier = item("identifier");
                     screenX = item("screenX");
@@ -137,43 +137,43 @@
         // Abstract Functions
 
         // id
-        def _id: ArchInt = DomHandle.NONE;
+        var vId: ArchInt = DomHandle.NONE;
         handler (this: Widget).id: ArchInt set_ptr {
-            return this._id;
+            return this.vId;
         }
         handler this.id = ArchInt {
-            this._id = value;
-            return this._id;
+            this.vId = value;
+            return this.vId;
         }
 
         // className
         implementAbstractProperty[Widget, className, ClassName, String];
 
         // style
-        def _style: SrdRef[StyleSet];
-        handler (this: Widget).style: SrdRef[StyleSet] set_ptr {
-            if this._style.isNull() {
-                this._style = StyleSet();
-                this._style.enableInline(closure(css: String) {
+        var vStyle: SRef[StyleSet];
+        handler (this: Widget).style: SRef[StyleSet] set_ptr {
+            if this.vStyle.isNull() {
+                this.vStyle = StyleSet();
+                this.vStyle.enableInline(closure(css: String) {
                     if this.id != DomHandle.NONE setElementAttribute(this.id, "style", css);
                 });
                 if this.id != DomHandle.NONE {
-                    this._style.build();
+                    this.vStyle.build();
                     this.updateCommon();
                 }
             }
-            return this._style;
+            return this.vStyle;
         }
-        handler (this: Widget).style = SrdRef[StyleSet] set_ptr {
-            if this.id != DomHandle.NONE and not this._style.isNull() {
-                this._style.unbuild();
+        handler (this: Widget).style = SRef[StyleSet] set_ptr {
+            if this.id != DomHandle.NONE and not this.vStyle.isNull() {
+                this.vStyle.unbuild();
             }
-            this._style = value;
-            if this.id != DomHandle.NONE and not this._style.isNull() {
-                this._style.build();
+            this.vStyle = value;
+            if this.id != DomHandle.NONE and not this.vStyle.isNull() {
+                this.vStyle.build();
             }
             this.updateCommon();
-            return this._style;
+            return this.vStyle;
         }
 
         // hint
@@ -184,61 +184,61 @@
         // Abstract Events
 
         def onResizeObj: DomEventSignal[Widget, Int];
-        def onResizeId: ArchInt = -1;
+        var onResizeId: ArchInt = -1;
         handler (this:Widget).onResize: ref[DomEventSignal[Widget, Int]] set_ptr {
             return this.onResizeObj;
         }
 
         def onMouseEnterObj: DomEventSignal[Widget, Int];
-        def onMouseEnterId: ArchInt = -1;
+        var onMouseEnterId: ArchInt = -1;
         handler (this:Widget).onMouseEnter: ref[DomEventSignal[Widget, Int]] set_ptr {
             return this.onMouseEnterObj;
         }
 
         def onMouseOutObj: DomEventSignal[Widget, Int];
-        def onMouseOutId: ArchInt = -1;
+        var onMouseOutId: ArchInt = -1;
         handler (this:Widget).onMouseOut: ref[DomEventSignal[Widget, Int]] set_ptr {
             return this.onMouseOutObj;
         }
 
         def onMouseDownObj: DomEventSignal[Widget, MouseButtonPayload];
-        def onMouseDownId: ArchInt = -1;
+        var onMouseDownId: ArchInt = -1;
         handler (this:Widget).onMouseDown: ref[DomEventSignal[Widget, MouseButtonPayload]] set_ptr {
             return this.onMouseDownObj;
         }
 
         def onMouseUpObj: DomEventSignal[Widget, MouseButtonPayload];
-        def onMouseUpId: ArchInt = -1;
+        var onMouseUpId: ArchInt = -1;
         handler (this:Widget).onMouseUp: ref[DomEventSignal[Widget, MouseButtonPayload]] set_ptr {
             return this.onMouseUpObj;
         }
 
         def onMouseMoveObj: DomEventSignal[Widget, MouseMovePayload];
-        def onMouseMoveId: ArchInt = -1;
+        var onMouseMoveId: ArchInt = -1;
         handler (this:Widget).onMouseMove: ref[DomEventSignal[Widget, MouseMovePayload]] set_ptr {
             return this.onMouseMoveObj;
         }
 
         def onTouchStartObj: DomEventSignal[Widget, Array[TouchPayload]];
-        def onTouchStartId: ArchInt = -1;
+        var onTouchStartId: ArchInt = -1;
         handler (this:Widget).onTouchStart: ref[DomEventSignal[Widget, Array[TouchPayload]]] set_ptr {
             return this.onTouchStartObj;
         }
 
         def onTouchEndObj: DomEventSignal[Widget, Array[TouchPayload]];
-        def onTouchEndId: ArchInt = -1;
+        var onTouchEndId: ArchInt = -1;
         handler (this:Widget).onTouchEnd: ref[DomEventSignal[Widget, Array[TouchPayload]]] set_ptr {
             return this.onTouchEndObj;
         }
 
         def onTouchMoveObj: DomEventSignal[Widget, Array[TouchPayload]];
-        def onTouchMoveId: ArchInt = -1;
+        var onTouchMoveId: ArchInt = -1;
         handler (this:Widget).onTouchMove: ref[DomEventSignal[Widget, Array[TouchPayload]]] set_ptr {
             return this.onTouchMoveObj;
         }
 
         def onClickObj: DomEventSignal[Widget, Int];
-        def onClickId: ArchInt = -1;
+        var onClickId: ArchInt = -1;
         handler (this:Widget).onClick: ref[DomEventSignal[Widget, Int]] set_ptr {
             return this.onClickObj;
         }
@@ -249,7 +249,7 @@
         handler this.onPropUpdated() this.updateCommon();
 
         handler this.buildCommon() {
-            if not this._style.isNull() this._style.build();
+            if not this.vStyle.isNull() this.vStyle.build();
             this.onResizeObj.onConnectionsChanged(this.onResizeObj.getConnectionCount());
             this.onMouseEnterObj.onConnectionsChanged(this.onMouseEnterObj.getConnectionCount());
             this.onMouseOutObj.onConnectionsChanged(this.onMouseOutObj.getConnectionCount());
@@ -268,7 +268,7 @@
         }
 
         handler this.unbuildCommon() {
-            if not this._style.isNull() this._style.unbuild();
+            if not this.vStyle.isNull() this.vStyle.unbuild();
             unobserveResize(this.onResizeId);
             this.onResizeId = -1;
             handleEventHandlerUnregistration[onMouseEnterId];
@@ -284,8 +284,8 @@
 
         handler this.updateCommon() {
             if this.id != DomHandle.NONE {
-                if this._style.isNull() or this._style.isInlined() setElementAttribute(this.id, "class", this.className)
-                else setElementAttribute(this.id, "class", this.className + " " + this._style.id);
+                if this.vStyle.isNull() or this.vStyle.isInlined() setElementAttribute(this.id, "class", this.className)
+                else setElementAttribute(this.id, "class", this.className + " " + this.vStyle.id);
 
                 if this.domId != "" setElementAttribute(this.id, "id", this.domId)
                 else removeElementAttribute(this.id, "id");

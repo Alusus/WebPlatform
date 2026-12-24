@@ -28,7 +28,7 @@
 
         defineProperty[value, Value, String];
         defineProperty[name, Name, String];
-        defineProperty[disabled, Disabled, bool];
+        defineProperty[disabled, Disabled, Bool];
 
         def _checked: Bool;
         def _checkedModified: Bool(false);
@@ -55,7 +55,7 @@
         }
 
         def onChanged: DomEventSignal[RadioButton, Int];
-        def onChangedId: ArchInt = -1;
+        var onChangedId: ArchInt = -1;
 
         //---------
         // Handlers
@@ -126,7 +126,7 @@
                     else setElementAttribute(this.id, "checked", "false");
                     this._checkedModified = false;
                 }
-                if this.disabled == true {
+                if this.disabled {
                     setElementAttribute(this.id, "disabled", "true");
                 } else {
                     removeElementAttribute(this.id, "disabled");
@@ -137,20 +137,20 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[RadioButton] {
-            def r: SrdRef[RadioButton];
+        handler this_type(): SRef[RadioButton] {
+            var r: SRef[RadioButton];
             r.alloc()~init();
             return r;
         }
 
-        handler this_type(n: String, v: String): SrdRef[RadioButton] {
-            def r: SrdRef[RadioButton];
+        handler this_type(n: String, v: String): SRef[RadioButton] {
+            var r: SRef[RadioButton];
             r.alloc()~init(n, v);
             return r;
         }
 
-        handler this_type(n: String, v: String, c: Bool): SrdRef[RadioButton] {
-            def r: SrdRef[RadioButton];
+        handler this_type(n: String, v: String, c: Bool): SRef[RadioButton] {
+            var r: SRef[RadioButton];
             r.alloc()~init(n, v, c);
             return r;
         }

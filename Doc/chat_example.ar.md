@@ -14,9 +14,9 @@
 اشمل "مـتم/نـظام"؛
 اشمل "بـناء"؛
 اشمل "مـحا"؛
-مـحا.اشمل_حزمة("Alusus/WebPlatform@0.11"، "مـنصة_ويب.أسس")؛
-مـحا.اشمل_حزمة("Alusus/Http@0.3"، "بـننف.أسس")؛
-مـحا.اشمل_حزمة("Alusus/Json@0.3"، "جـيسون.أسس")؛
+مـحا.اشمل_حزمة("Alusus/WebPlatform@1.0"، "مـنصة_ويب.أسس")؛
+مـحا.اشمل_حزمة("Alusus/Http@1.0"، "بـننف.أسس")؛
+مـحا.اشمل_حزمة("Alusus/Json@1.0"، "جـيسون.أسس")؛
 اشمل "مـتم/سندات"؛
 اشمل "مـتم/مـصفوفة"؛
 اشمل "مـتم/نـص"؛
@@ -40,7 +40,7 @@
 دالة أضف_رسالة (اتصال:مؤشر[بـننف.اتـصال]){
     عرف بيانات: مصفوفة[مـحرف،1024]؛
     // نقوم بجلب المعلومات التي تم إرسالها و تخزينها في الصوان
-    عرف حجم_البيانات: صحيح = بـننف.اقرأ(اتصال، بيانات~مؤشر، بيانات~حجم)؛
+    متغير حجم_البيانات: صحيح = بـننف.اقرأ(اتصال، بيانات~مؤشر، بيانات~حجم)؛
     // في حال تجاوز الحد الأعظم للرسائل نحذف أقدم رسالة
     إذا رسائل.هات_الطول() >= _حد_الرسائل_ رسائل.أزل(0)؛
     // نضيف الرسالة الجديدة
@@ -53,7 +53,7 @@
 @منفذ_بياني["GET"، "/messages"]
 دالة هات_الرسائل (اتصال: مؤشر[بـننف.اتـصال]) {
     // ادمج الرسائل سويةً مع سطر فارغ بين كل رسالة و الأخرى
-    عرف الرد: نـص = نـص.ادمج(رسائل، "<br>")؛
+    متغير الرد: نـص = نـص.ادمج(رسائل، "<br>")؛
     // نضع الترويسات اللازمة
     بـننف.اطبع(اتصال، "HTTP/1.1 200 Ok\r\n")؛
     بـننف.اطبع(اتصال، "Content-Type: text/plain\r\n")؛
@@ -114,7 +114,7 @@
                 لون_الخط = لـون("fff")؛
             }
             // الضبيطات الفرعية
-            أضف_فروع({
+            أضف_فروعا({
                 // ضبيطة رابط
                 // و الذي يحوي على ضبيطة فرعية هي نص
                 ارتـباط_تشعبي(رابط, كـتابة(عنوان).{
@@ -158,7 +158,7 @@
                 النسق = نـسق._عمود_؛
             }؛
             // الضبيطات الفرعية
-            أضف_فروع({
+            أضف_فروعا({
                 // مساحة مستطيلة تعرف المنطقة الأولى من المركب
                 صـندوق({}).{
                     // نطبق بعض الأطرزة على هذه المساحة
@@ -169,7 +169,7 @@
                         المحاذاة = مـحاذاة._وسط_؛
                     }؛
                     // الضبيطات الفرعية
-                    أضف_فروع({
+                    أضف_فروعا({
                         // مساحة تحوي نص
                         صـندوق({ كـتابة(نـص("أمثلة منصة ويب الأسس - الدردشة")).{ الطراز.{
                             لون_الخط = لـون("fff")؛
@@ -196,7 +196,7 @@
                         ملء_السطر = مـلء_سطر._مسافة_بينية_؛
                     }؛
                     // الضبيطات فرعية
-                    أضف_فروع({
+                    أضف_فروعا({
                         // نقوم بتعريف زريّ قائمة
                         // أول زر يأخذنا إلى المسار الرئيسي و له النص المعطى و له الأيقونة المعطاة
                         خـيار_القائمة(نـص("/")، نـص("الرئيسية")، نـص("/Assets/chat.svg"))،
@@ -246,7 +246,7 @@
                 ملء_السطر = مـلء_سطر._مسافة_بينية_؛
             }؛
             // الضبيطات الفرعية
-            أضف_فروع({
+            أضف_فروعا({
                 // ضبيطة إدخال نصية
                 مـدخل_نص().{
                     الكائن.مدخل_النص = هذا؛
@@ -262,7 +262,7 @@
                     // كما يتم إعادة المدخل النصي إلى الحالة الفارغة لاستقبال دخل جديد
                     عند_انتهاء_الكبسة.اربط(مغلفة (ضبيطة: سند[مـدخل_نص]، الحمولة: سند[نـص]) {
                         إذا الحمولة == "Shift+Enter" {
-                            عرف بيانات_جديده: نـص = نـص("- ") + رمّز_النص_الفائق(ضبيطة.هات_النص()).شذب()؛
+                            متغير بيانات_جديده: نـص = نـص("- ") + رمّز_النص_الفائق(ضبيطة.هات_النص()).شذب()؛
                             ضبيطة.حدد_النص(نـص())؛
                             إذا ليس الكائن.قد_تم_الإدخال.أهو_لعدم() الكائن.قد_تم_الإدخال(بيانات_جديده)؛
                         }
@@ -280,7 +280,7 @@
                     // onNewEntry تحديث نص المغلفة 
                     // كما يتم إعادة المدخل النصي إلى الحالة الفارغة لاستقبال دخل جديد
                     عند_الضغط.اربط(مغلفة (ضبيطة: سند[ضـبيطة]، الحمولة: سند[صحيح]) {
-                        عرف بيانات_جديده: نـص = نـص("- ") + رمّز_النص_الفائق(الكائن.مدخل_النص.هات_النص()).شذب()؛
+                        متغير بيانات_جديده: نـص = نـص("- ") + رمّز_النص_الفائق(الكائن.مدخل_النص.هات_النص()).شذب()؛
                         الكائن.مدخل_النص.حدد_النص(نـص())؛
                             إذا ليس الكائن.قد_تم_الإدخال.أهو_لعدم() الكائن.قد_تم_الإدخال(بيانات_جديده)؛
                     })؛
@@ -329,7 +329,7 @@
             النسق = نـسق._عمود_؛
         }؛
         // الضبيطات الفرعية
-        أضف_فروع({
+        أضف_فروعا({
             // نضيف مركب الترويسة
             الـترويسة()،
             صـندوق({}).{
@@ -341,7 +341,7 @@
                     المرونة = مـرونة(1، 1)؛
                 }
                 عرف عنوان_إشعارات: سـندنا[كـتابة]؛
-                أضف_فروع({
+                أضف_فروعا({
                     كـتابة(نـص()).{
                         عنوان_إشعارات = هذا؛
                         الطراز.{
@@ -361,10 +361,10 @@
                         // نقوم بتغريف مغلف سيتم تتنفيذه عند جلب البيانات من الخادم
                         عند_استلام_بيانات = مغلفة (جيسون: جـيسون) {
                             // في البداية نتحقق من أنه قد تم جلب البيانات بدون حدوث أخطاء
-                            عرف الحالة: صحيح = جيسون.هات_كائن("eventData").هات_صحيح("status")؛
+                            متغير الحالة: صحيح = جيسون.هات_كائن("eventData").هات_صحيح("status")؛
                             إذا الحالة >= 200 و الحالة < 300 {
                                 // نستخرج البيانات
-                                عرف البيانات: نـص = جيسون.هات_كائن("eventData").هات_نص("body")؛
+                                متغير البيانات: نـص = جيسون.هات_كائن("eventData").هات_نص("body")؛
                                 // نقوم بتحديث النص
                                 إذا هذا.هات_النص() != البيانات {
                                     هذا.حدد_النص(البيانات)؛
@@ -424,7 +424,7 @@
             الإظهار = إظـهار._مرن_؛
             النسق = نـسق._عمود_؛
         }؛
-        أضف_فروع({
+        أضف_فروعا({
             الـترويسة()،
             كـتابة(نـص("مثال الدردشة")).{ الطراز.{
                 لون_الخط = لـون(0، 0، 0)؛
@@ -456,7 +456,7 @@
 ```
 import "Build";
 import "Apm";
-Apm.importPackage("Alusus/WebPlatform@0.11");
+Apm.importPackage("Alusus/WebPlatform@1.0");
 use Srl;
 use WebPlatform;
 
@@ -472,7 +472,7 @@ def messages: Array[String];  // مصفوفة لتخزين الرسائل
 func postMessages (conn: ptr[Http.Connection]) {
     def postData: array[Char, 1024];
     // نقوم بجلب المعلومات التي تم إرسالها و تخزينها في الصوان
-    def postDataSize: Int = Http.read(conn, postData~ptr, postData~size);
+    var postDataSize: Int = Http.read(conn, postData~ptr, postData~size);
     // في حال تجاوز الحد الأعظم للرسائل نحذف أقدم رسالة
     if messages.getLength() >= MAX_MESSAGES messages.remove(0);
     // نضيف الرسالة الجديدة
@@ -485,7 +485,7 @@ func postMessages (conn: ptr[Http.Connection]) {
 @beEndpoint["GET", "/messages"]
 func getMessages (conn: ptr[Http.Connection]) {
     // ادمج الرسائل سويةً مع سطر فارغ بين كل رسالة و الأخرى
-    def response: String = String.merge(messages, "<br>");
+    var response: String = String.merge(messages, "<br>");
     // نضع الترويسات اللازمة
     Http.print(conn, "HTTP/1.1 200 Ok\r\n");
     Http.print(conn, "Content-Type: text/plain\r\n");
@@ -561,8 +561,8 @@ class MenuButton {
         };
     }
 
-    handler this_type(link: String, label: String, icon: String): SrdRef[MenuButton] {
-        return SrdRef[MenuButton]().{ alloc()~init(link, label, icon) };
+    handler this_type(link: String, label: String, icon: String): SRef[MenuButton] {
+        return SRef[MenuButton]().{ alloc()~init(link, label, icon) };
     }
 }
 
@@ -637,8 +637,8 @@ class Header {
         };
     }
 
-    handler this_type(): SrdRef[Header] {
-        return SrdRef[Header].construct();
+    handler this_type(): SRef[Header] {
+        return SRef[Header].construct();
     }
 }
 
@@ -649,14 +649,14 @@ class TextEntry {
     // مغلف للتعامل مع الدخل الجديد
     def onNewEntry: closure (String);
     // ضبيطة إدخال نصية
-    def textInput: SrdRef[TextInput];
+    var textInput: SRef[TextInput];
 
-    handler this.width = SrdRef[Length] {
+    handler this.width = SRef[Length] {
         this.view.style.width = value;
         return value;
     }
 
-    handler this.height = SrdRef[Length] {
+    handler this.height = SRef[Length] {
         this.view.style.height = value;
         return value;
     }
@@ -691,7 +691,7 @@ class TextEntry {
                     // كما يتم إعادة المدخل النصي إلى الحالة الفارغة لاستقبال دخل جديد
                     onKeyUp.connect(closure (widget: ref[TextInput], payload: ref[String]) {
                         if payload == "Shift+Enter" {
-                            def newData: String = String("- ") + encodeHtml(widget.getText()).trim();
+                            var newData: String = String("- ") + encodeHtml(widget.getText()).trim();
                             widget.setText(String());
                             if not self.onNewEntry.isNull() self.onNewEntry(newData);
                         }
@@ -709,7 +709,7 @@ class TextEntry {
                     // onNewEntry تحديث نص المغلفة 
                     // كما يتم إعادة المدخل النصي إلى الحالة الفارغة لاستقبال دخل جديد
                     onClick.connect(closure (widget: ref[Widget], payload: ref[Int]) {
-                        def newData: String = String("- ") + encodeHtml(self.textInput.getText()).trim();
+                        var newData: String = String("- ") + encodeHtml(self.textInput.getText()).trim();
                         self.textInput.setText(String());
                         if not self.onNewEntry.isNull() self.onNewEntry(newData);
                     });
@@ -718,8 +718,8 @@ class TextEntry {
         };
     }
 
-    handler this_type(): SrdRef[TextEntry] {
-        return SrdRef[TextEntry].construct();
+    handler this_type(): SRef[TextEntry] {
+        return SRef[TextEntry].construct();
     }
 }
 
@@ -761,7 +761,7 @@ func main {
                     layout = Layout.COLUMN;
                     flex = Flex(1);
                 };
-                def notificationLabel: SrdRef[Text];
+                var notificationLabel: SRef[Text];
                 addChildren({
                     Text(String()).{
                         notificationLabel = this;
@@ -782,10 +782,10 @@ func main {
                         // نقوم بتغريف مغلف سيتم تتنفيذه عند جلب البيانات من الخادم
                         onFetch = closure (json: Json) {
                             // في البداية نتحقق من أنه قد تم جلب البيانات بدون حدوث أخطاء
-                            def status: Int = json("eventData")("status");
+                            var status: Int = json("eventData")("status");
                             if status >= 200 and status < 300 {
                                 // نستخرج البيانات
-                                def data: String = json("eventData")("body");
+                                var data: String = json("eventData")("body");
                                 // نقوم بتحديث النص
                                 if this.getText() != data {
                                     this.setText(data);

@@ -80,12 +80,12 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(): SrdRef[DocView] {
-            return SrdRef[DocView].construct();
+        handler this_type(): SRef[DocView] {
+            return SRef[DocView].construct();
         }
 
-        handler this_type(t: String): SrdRef[DocView] {
-            return SrdRef[DocView]().{ alloc()~init(t) };
+        handler this_type(t: String): SRef[DocView] {
+            return SRef[DocView]().{ alloc()~init(t) };
         }
     }
 }

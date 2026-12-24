@@ -26,7 +26,7 @@
         //-----------
         // Properties
         defineProperty[sourceArray, SourceArray, Array[ImageSource]];
-        def child: SrdRef[Image];
+        var child: SRef[Image];
 
         //---------
         // Handlers
@@ -38,7 +38,7 @@
         //-------------------
         // Function Overrides
 
-        handler this.setChild (child: temp_ref[SrdRef[Image]]) {
+        handler this.setChild (child: temp_ref[SRef[Image]]) {
             if this.child.obj~ptr != 0 this.child.unbuild();
             this.child = child;
             if this.child.obj~ptr != 0 && this.id != DomHandle.NONE this.child.build(this.id, DomHandle.NONE);
@@ -66,8 +66,8 @@
         handler (this:Widget).update() set_ptr {
             if this.id != DomHandle.NONE {
                 this.updateCommon();
-                def i: Int = 0;
-                def htmlVal: String="";
+                var i: Int = 0;
+                var htmlVal: String="";
                 for i=0,i<this.sourceArray.getLength() , i+=1{
                     htmlVal += String.format(
                         "<source srcset=\"%s\" media=\"(max-width:%s)\">",
@@ -83,8 +83,8 @@
         //-----------------
         // Shared Functions
 
-        handler this_type(child : temp_ref[SrdRef[Image]]): SrdRef[Picture] {
-            def r: SrdRef[Picture];
+        handler this_type(child : temp_ref[SRef[Image]]): SRef[Picture] {
+            var r: SRef[Picture];
             r.alloc()~init();
             r.setChild(child);
             return r;
@@ -95,8 +95,8 @@
     // ImageSource
     // Image sources used by the Picture wiedget.
     class ImageSource {
-        def src: String = "";
-        def maxWidth: String = "";
+        var src: String = "";
+        var maxWidth: String = "";
 
         handler this~init() {}
         handler this~init(src : String , maxWidth : String) {
@@ -110,12 +110,12 @@
             this.src = value.src;
             this.maxWidth = value.maxWidth;
         }
-        handler this == ref[ImageSource] : bool {
+        handler this == ref[ImageSource] : Bool {
             if (this.src==value.src )
                 return true;
             return false;
         }
-        handler this != ref[ImageSource] : bool {
+        handler this != ref[ImageSource] : Bool {
             return !(this == value);
         }
     }

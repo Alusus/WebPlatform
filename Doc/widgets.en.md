@@ -20,8 +20,8 @@ handler this.id: ArchInt as_ptr;
 handler this.className: ref[String] as_ptr;
 handler this.className = temp_ref[String] as ptr;
 
-handler this.style: SrdRef[StyleSet] as_ptr;
-handler this.style = SrdRef[StyleSet] as_ptr;
+handler this.style: SRef[StyleSet] as_ptr;
+handler this.style = SRef[StyleSet] as_ptr;
 ```
 
 ##### id 
@@ -198,14 +198,14 @@ This class represents a rectangle area that contains other widgets.
 
 #### Variables
 
-* `children`: `Array[SrdRef[Widget]]`. The array of widgets contained in this class.
+* `children`: `Array[SRef[Widget]]`. The array of widgets contained in this class.
 
 #### Operations
 
 ##### addChildren
 
 ```
-handler this.addChildren (count: Int, children: ...temp_ref[SrdRef[Widget]]);
+handler this.addChildren (count: Int, children: ...temp_ref[SRef[Widget]]);
 ```
 
 A method to add a new child or more to this box.
@@ -216,7 +216,7 @@ A method to add a new child or more to this box.
 ##### insertChild
 
 ```
-handler this.insertChild (index: Int, child: SrdRef[Widget]);
+handler this.insertChild (index: Int, child: SRef[Widget]);
 ```
 
 Inserts a child at the spefcified index.
@@ -227,7 +227,7 @@ Inserts a child at the spefcified index.
 ##### removeChildren
 
 ```
-handler this.removeChildren (count: Int, children: ...temp_ref[SrdRef[Widget]]);
+handler this.removeChildren (count: Int, children: ...temp_ref[SRef[Widget]]);
 ```
 
 A method to remove children from this box.
@@ -258,8 +258,8 @@ This represents an area to be used for free drawing.
 
 #### Properties
 
-* `bitmapWidth`: `SrdRef[Length]`. The width of the drawing area.
-* `bitmapHeight`: `SrdRef[Length]`. The height of the drawing area.
+* `bitmapWidth`: `SRef[Length]`. The width of the drawing area.
+* `bitmapHeight`: `SRef[Length]`. The height of the drawing area.
 
 ### Image
 
@@ -277,8 +277,8 @@ A class that represents a video.
 
 * `sourceArray`: ` Array[VideoSource]`. The sources and types  of the video.
 * `trackArray`: ` Array[VideoTrack]`. The tracks and subtitles of the video.
-* `controls`: ` bool`. The video have controls button or not.
-* `autoplay`: ` bool`. The video will be auto played or not.
+* `controls`: `Bool`. The video have controls button or not.
+* `autoplay`: `Bool`. The video will be auto played or not.
 
 ### VideoSource
 
@@ -313,7 +313,7 @@ A class that represents a picture HTML element.
 ##### setChild
 
 ```
-handler this.setChild (child: temp_ref[SrdRef[Image]]);
+handler this.setChild (child: temp_ref[SRef[Image]]);
 ```
 
 Sets the child component of this Picture.
@@ -549,7 +549,7 @@ A class that displays a hyperlink.
 #### Properties
 
 * `url`: `String`. The address of the target page.
-* `child`: `SrdRef[Widget]`. The widget contained in the hyperlink, like a text or an image.
+* `child`: `SRef[Widget]`. The widget contained in the hyperlink, like a text or an image.
 * `newTab`: `Bool`. Determins if the address will be opened in a new tab or the current one.
 
 #### Operations
@@ -557,7 +557,7 @@ A class that displays a hyperlink.
 ##### setChild
 
 ```
-handler this.setChild (child: temp_ref[SrdRef[Widget]]);
+handler this.setChild (child: temp_ref[SRef[Widget]]);
 ```
 
 Sets the child component of this hyperlink.

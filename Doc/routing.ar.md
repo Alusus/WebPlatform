@@ -32,8 +32,8 @@
 
 ```
 صنف مـوجه {
-    عملية هذا.مسار(مسار: نـص): سند[مغلفة [نـص]]؛
-    عرف عند_المسار_المجهول: مغلفة (حـمولة_مسار)]؛
+    عملية هذا.مسار(مسار: نـص): سند[مغلفة (حـمولة_مسار)]؛
+    عرف عند_المسار_المجهول: مغلفة (حـمولة_مسار)؛
     عملية هذا.أطلق_التوجيه()؛
 }
 ```
@@ -42,7 +42,7 @@
 
 ```
 class Router {
-    handler this.route(r: String): ref[closure(String)];
+    handler this.route(r: String): ref[closure(RoutePayload)];
     def onUnknownRoute: closure(RoutePayload);
     handler this.triggerRoute();
 }
@@ -55,13 +55,13 @@ class Router {
 #### مسار (route)
 
 ```
-عرف مسار(مسار: نـص): سند[مغلفة [نـص]]؛
+عملية هذا.مسار(مسار: نـص): سند[مغلفة (حـمولة_مسار)]؛
 ```
 
 <div dir=ltr>
 
 ```
-handler this.route(r: String): ref[closure(String)];
+handler this.route(r: String): ref[closure(RoutePayload)];
 ```
 
 </div>
@@ -213,7 +213,7 @@ def params: Array[String];
 ```
 class ArticleView {
     @injection def component: Component;
-    def articleView: SrdRef[Article];
+    var articleView: SRef[Article];
 
     handler this~init() {
         def self: ref[this_type](this);
@@ -228,7 +228,7 @@ class ArticleView {
                 createSlideStackTransition(0.5, true, true)
             );
             // المسار الأول يمثل مقال
-            route(String("^/three")) = closure(RoutePayload): SrdRef[Widget] {
+            route(String("^/three")) = closure(RoutePayload): SRef[Widget] {
                 // نلاحظ كيف أننا في كل مرة ننشئ المقال
                 // هذا سيؤدي إلى أن يأخذ المقال قيمة نكون قد عدلنا عليها
                 // مما يؤدي إلى تحديث المقال بدون تحديث الصفحة
@@ -236,7 +236,7 @@ class ArticleView {
                 return self.articleView;
             };
             // المسار الثاني و هو لتعديل المقال
-            route(String("^/three/edit")) = closure(RoutePayload): SrdRef[Widget] {
+            route(String("^/three/edit")) = closure(RoutePayload): SRef[Widget] {
                 return ArticleEditor(article).{  // هذا عنصر لتعديل المقال (لا يهمنا طريقة كتابته حاليا)
                     // عندما يتم تحديث المقال يجب أن نحدث المتغيرات التي تخزن المعلومات
                     this.onUpdated = closure(t: String) {
@@ -252,8 +252,8 @@ class ArticleView {
         };
     }
 
-    handler this_type(): SrdRef[ArticleView] {
-        return SrdRef[ArticleView].construct();
+    handler this_type(): SRef[ArticleView] {
+        return SRef[ArticleView].construct();
     }
 }
 ```

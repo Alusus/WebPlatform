@@ -23,26 +23,26 @@
     // class to deal with keyframes and animation
     class Animation {
         // The name of the css keyframes rule holding this animation.
-        def name : String = getNewId();
+        var name : String = getNewId();
         // The handle of the `style` element holding the keyframes rule.
-        def styleElement: ArchInt = DomHandle.NONE;
-        def buildCounter: Int = 0;
+        var styleElement: ArchInt = DomHandle.NONE;
+        var buildCounter: Int = 0;
         def styles: Map[Float, Style];
         def totalDuration: Float;
-        def onUpdated: closure() = closure() {
+        var onUpdated: closure() = closure() {
             this.update();
         }
 
         handler this~init() {}
-        handler this~init(styles: Array[Style]) this.set(styles);
-        handler this~init(styles: Map[Float, Style]) this.set(styles);
+        handler this~init(totalDuration: Float, styles: Array[Style]) this.set(totalDuration, styles);
+        handler this~init(totalDuration: Float, styles: Map[Float, Style]) this.set(totalDuration, styles);
 
         handler this.set(totalDuration: Float, styles: Array[Style]) {
             this.totalDuration = totalDuration;
             this.styles.values = styles;
 
-            def i: Int = 0;
-            def sectionSize: Float = 100f / (styles.getLength() - 1);
+            var i: Int = 0;
+            var sectionSize: Float = 100f / (styles.getLength() - 1);
             for i = 0, i < styles.getLength(), i += 1 {
                 this.styles.keys.add(i * sectionSize);
                 this.styles.values(i).onUpdated = this.onUpdated;
@@ -52,7 +52,7 @@
             this.totalDuration = totalDuration;
             this.styles = styles;
 
-            def i: Int = 0;
+            var i: Int = 0;
             for i = 0, i < this.styles.getLength(), i += 1 {
                 this.styles(i).onUpdated = this.onUpdated;
             }
@@ -91,14 +91,14 @@
             setElementAttribute(this.styleElement, "innerHTML", cssString);
         }
 
-        handler this_type(): SrdRef[Animation] {
-            return SrdRef[Animation].construct();
+        handler this_type(): SRef[Animation] {
+            return SRef[Animation].construct();
         }
-        handler this_type(d: Float, s: Array[Style]): SrdRef[Animation] {
-            return SrdRef[Animation].construct().{ set(d, s) };
+        handler this_type(d: Float, s: Array[Style]): SRef[Animation] {
+            return SRef[Animation].construct().{ set(d, s) };
         }
-        handler this_type(d: Float, s: Map[Float, Style]): SrdRef[Animation] {
-            return SrdRef[Animation].construct().{ set(d, s) };
+        handler this_type(d: Float, s: Map[Float, Style]): SRef[Animation] {
+            return SRef[Animation].construct().{ set(d, s) };
         }
     }
 }
