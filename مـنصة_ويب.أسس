@@ -126,9 +126,8 @@
     ترجمة ar مـطابقة_مسار: RouteMatch؛
     @دمج صنف مـطابقة_مسار {
         ترجمة ar القالب: template؛
-        ترجمة ar المسار: uri؛
         ترجمة ar المواقع: captures؛
-        ترجمة ar هات_المعطيات: getParams؛
+        ترجمة ar مسار_مقبس: wsRoute؛
     }
 
     ترجمة ar حـالة_مسار_مقبس_ويب: WsRouteStatus؛

@@ -60,8 +60,8 @@ segment, e.g. `/files/{name}.json` or `/users/user-{id}`. Each path segment can 
 ```
 @beEndpoint["GET", "/org/{id}/users"]
 func getOrgUsers (conn: ptr[Http.Connection]) {
-    def params: Map[String, String] = getRouteParams(conn);
-    def id: String = params(String("id"));
+    var params: Map[String, String] = getRouteParams(conn);
+    var id: String = params(String("id"));
     // ...
 }
 ```
@@ -79,7 +79,7 @@ Takes the connection and returns a map of the request's params:
 * **Keys**: the param names.
 * **Values**: the param values, already decoded.
 
-Returns an empty map if the request didn't match a route template.
+Returns an empty map if the matched route has no params.
 
 ### getRouteTemplate
 
@@ -87,17 +87,18 @@ Returns an empty map if the request didn't match a route template.
 func getRouteTemplate (conn: ptr[Http.Connection]): CharsPtr
 ```
 
-Takes the connection and returns the template the request matched, e.g. `"/org/{id}/users"`.
+Takes the connection and returns the route the request matched as it was declared, e.g.
+`"/org/{id}/users"`. A route without params is returned as is, e.g. `"/messages"`.
 
-Returns `0` if the request didn't match a route template.
+Returns `0` if the request didn't match any `beEndpoint` or `wsRoute`.
 
 ### getMatchedRoute
 
 ```
 class RouteMatch {
     def template: CharsPtr;
-    def uri: String;
     def captures: Array[ArchInt];
+    def wsRoute: SRef[WsRoute];
 }
 ```
 
@@ -106,9 +107,13 @@ func getMatchedRoute (conn: ptr[Http.Connection]): ptr[RouteMatch]
 ```
 
 Takes the connection and returns a pointer to the request's `RouteMatch`, which holds:
-* **template**: the template the request matched.
-* **uri**: the request's URI.
-* **captures**: the start and end position of each param's value in `uri`, in template order.
+* **template**: the route the request matched, with or without params.
+* **captures**: the start and end position of each param's value in the request's URI
+  (`Http.getRequestInfo(conn)~cnt.localUri`), in template order. Empty if the route has no params.
+* **wsRoute**: the connection's `WsRoute` object. Null for `beEndpoint` requests.
+
+Returns `0` if the request didn't match any `beEndpoint` or `wsRoute`. For `beEndpoint` requests, the
+pointer is only valid until the endpoint function returns.
 
 Notes:
 
@@ -119,4 +124,5 @@ Notes:
 * Don't repeat a param name in the same template. If you do, `getRouteParams` keeps the last one.
 * WebPlatform uses the connection's user data (`Http.setUserConnectionData`) to attach data. Don't overwrite it.
 * A param name can't be empty, can't contain `{`, and can't start with any of `/ ? # + . ; & * =` characters. A path segment can't hold more than one param (`/v/{t}-{v}` or
-  `/v/{a}{b}`); put each param in its own segment, e.g. `/v/{t}/{v}`. These are build errors.
+  `/v/{a}{b}`); put each param in its own segment, e.g. `/v/{t}/{v}`. A `}` without a matching `{` isn't allowed either. These are build errors.
+* WebSocket upgrade requests are only matched with `wsRoute` classes; they never reach a `beEndpoint`.

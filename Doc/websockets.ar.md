@@ -70,8 +70,8 @@ Invalid wsRoute class ChatSocket; its first field must be `@injection def ...: W
     @حقنة عرف اتصال_مقبس: مـسار_مقبس_ويب؛
 
     عملية (هذا: مـسار_مقبس_ويب).عند_الجهوزية() حدد_مؤشر {
-        عرف المعطيات: تـطبيق[نـص، نـص] = هات_معطيات_المسار(هذا.الاتصال)؛
-        عرف الغرفة: نـص = المعطيات(نـص("room"))؛
+        متغير المعطيات: تـطبيق[نـص، نـص] = هات_معطيات_المسار(هذا.الاتصال)؛
+        متغير الغرفة: نـص = المعطيات(نـص("room"))؛
         هذا.أرسل_نصا((نـص("welcome to room ") + الغرفة).صوان)؛
     }
 }
@@ -85,8 +85,8 @@ class RoomSocket {
     @injection def wsRoute: WsRoute;
 
     handler (this: WsRoute).onReady() : Void set_ptr {
-        def params: Map[String, String] = getRouteParams(this.connection);
-        def room: String = params(String("room"));
+        var params: Map[String, String] = getRouteParams(this.connection);
+        var room: String = params(String("room"));
         this.sendText((String("welcome to room ") + room).buf);
     }
 }

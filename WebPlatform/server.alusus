@@ -36,99 +36,13 @@
         }
     }
 
+    // The route that the current request matched. It's attached to the connection as its user data.
     class RouteMatch {
-        def template: CharsPtr = 0;
-        def uri: String;
-        // this contain the positions for each param value in uri
-        // it populated when we match comming request with registered template route
-        // Param k: captures(2k) is its start and captures(2k+1) its end in `uri`.
+        def template: CharsPtr;
+        // Start and end positions within the request's `localUri` for each param, in template order.
         def captures: Array[ArchInt];
-
-        // Returns every param of the matched template with its value. Empty if there is no route match. If a
-        // name is repeated, the last one wins.
-        handler this.getParams(): Map[String, String] {
-            def params: Map[String, String];
-            if this.template == 0 return params;
-            def k: Int = 0;
-            def t: ArchInt = 0;
-            while this.template~cnt(t) != 0 {
-                if this.template~cnt(t) == '{' {
-                    def close: ArchInt = t + 1;
-                    while this.template~cnt(close) != '}' { ++close };
-                    def start: ArchInt = this.captures(2 * k);
-                    params.set(
-                        String(this.template~cnt(t + 1)~ptr~cast[CharsPtr], close - t - 1),
-                        this.uri.slice(start, this.captures(2 * k + 1) - start)
-                    );
-                    ++k;
-                    t = close;
-                }
-                ++t;
-            }
-            return params;
-        }
-    }
-
-    class WsRouteData {
-        def createObject: ptr[func (): ptr[WsRoute]] = 0;
-        def wsRoute: ptr[WsRoute] = 0;
-        def deleteObject: ptr[func (wsRoute: ptr[WsRoute])] = 0;
-    }
-
-    class ConnectionData {
-        def routeMatch: RouteMatch;
-        def wsRouteData: WsRouteData;
-
-        handler this~init() {}
-
-        // For Backend endpoint with a route template.
-        handler this~init(template: CharsPtr, uri: CharsPtr, captures: ptr[array[ArchInt]], paramCount: Int) {
-            this.setRouteMatch(template, uri, captures, paramCount);
-        }
-
-        // For WebSocket with a route template. it also stores the functions that create and free the object of the
-        // matched @wsRoute class.
-        handler this~init(
-            template: CharsPtr,
-            uri: CharsPtr,
-            captures: ptr[array[ArchInt]],
-            paramCount: Int,
-            createWsRouteObject: ptr[func (): ptr[WsRoute]],
-            deleteWsRouteObject: ptr[func (wsRoute: ptr[WsRoute])]
-        ) {
-            this.setRouteMatch(template, uri, captures, paramCount);
-            this.wsRouteData.createObject = createWsRouteObject;
-            this.wsRouteData.deleteObject = deleteWsRouteObject;
-        }
-
-        // For WebSocket on a plain uri: no route match.
-        handler this~init(
-            createWsRouteObject: ptr[func (): ptr[WsRoute]],
-            deleteWsRouteObject: ptr[func (wsRoute: ptr[WsRoute])]
-        ) {
-            this.wsRouteData.createObject = createWsRouteObject;
-            this.wsRouteData.deleteObject = deleteWsRouteObject;
-        }
-
-        // True if the request matched a route template (a @beEndpoint or @wsRoute uri with params).
-        handler this.hasRouteMatch(): Bool {
-            return this.routeMatch.template != 0;
-        }
-
-        // True if this is the data of a WebSocket connection (a @wsRoute matched).
-        handler this.isWebSocket(): Bool {
-            return this.wsRouteData.createObject != 0;
-        }
-
-        handler this.setRouteMatch (
-            template: CharsPtr, uri: CharsPtr, captures: ptr[array[ArchInt]], paramCount: Int
-        ) {
-            this.routeMatch.template = template;
-            this.routeMatch.uri = uri;
-            this.routeMatch.captures.reserve(paramCount * 2);
-            def i: Int;
-            for i = 0, i < paramCount * 2, ++i this.routeMatch.captures.add(captures~cnt(i));
-        }
+        // Set for WebSocket connections only.
+        def wsRoute: SRef[WsRoute];
     }
 
     class RequestCallbackContext {
@@ -360,38 +274,13 @@
                 Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, elements(i));
                 continue;
             }
-            if isRouteTemplate(endpointParams(1)) {
-                validateRouteTemplate(endpointParams(1));
-                Spp.astMgr.insertAst(
-                    ast {
-                        if String.isEqual(method, "{{endpointMethod}}") &&
-                            matchRouteTemplate("{{endpointUri}}", uri, routeCaptures~ptr)
-                        {
-                            Http.setUserConnectionData(
-                                connection,
-                                createConnectionData("{{endpointUri}}", uri, routeCaptures~ptr, paramCount)
-                            );
-                            fullref(connection);
-                            // a keep-alive connection can carry more requests.
-                            releaseConnectionData(connection);
-                            return 1;
-                        }
-                    },
-                    AstTemplateMap()
-                        .set(Srl.String("endpointMethod"), Core.Ast.StringLiteral(endpointParams(0)))
-                        .set(Srl.String("endpointUri"), Core.Ast.StringLiteral(endpointParams(1)))
-                        .set(Srl.String("fullref"), constructElementFullReference(elements(i)))
-                        .set(
-                            Srl.String("paramCount"),
-                            Core.Ast.IntegerLiteral(String() + countRouteParams(endpointParams(1)))
-                        )
-                );
-                continue;
-            }
+            validateRouteTemplate(endpointParams(1));
             Spp.astMgr.insertAst(
                 ast {
-                    if String.isEqual(method, "{{endpointMethod}}") && String.isEqual(uri, "{{endpointUri}}" ) {
+                    if String.isEqual(method, "{{endpointMethod}}") && matchRoute("{{endpointUri}}", uri, routeMatch) {
+                        Http.setUserConnectionData(connection, routeMatch~ptr);
                         fullref(connection);
+                        Http.setUserConnectionData(connection, 0);
                         return 1;
                     }
                 },
@@ -401,39 +290,6 @@
                     .set(Srl.String("fullref"), constructElementFullReference(elements(i)))
             );
         }
-    }
-
-    // Defines `routeCaptures` in requestCallback: the array that capture param positions into.
-    // Its size is the largest param count of all route templates, of both @beEndpoint and
-    // @wsRoute (2 entries per param start and end)
-    func generateRouteCapturesDefinition (modules: ref[Array[ref[Core.Ast.Node]]]) {
-        def maxParams: Int = 0;
-        def j: Int;
-        for j = 0, j < modules.getLength(), ++j {
-            def elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
-                ast { metadata == "beEndpoint" || metadata == "wsRoute" },
-                modules(j),
-                Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
-            );
-            def i: Int;
-            for i = 0, i < elements.getLength(), ++i {
-                // The uri is the 2nd param of @beEndpoint["GET", "/uri"] and the 1st of @wsRoute["/uri"].
-                def params: Array[String] = getMetadataParams(elements(i), "beEndpoint");
-                def uriIndex: Int = 1;
-                if params.getLength() == 0 {
-                    params = getMetadataParams(elements(i), "wsRoute");
-                    uriIndex = 0;
-                }
-                if params.getLength() <= uriIndex continue;
-                def count: Int = countRouteParams(params(uriIndex));
-                if count > maxParams maxParams = count;
-            }
-        }
-        if maxParams == 0 return;
-        Spp.astMgr.insertAst(
-            ast { def routeCaptures: array[ArchInt, capturesSize]; },
-            AstTemplateMap().set(Srl.String("capturesSize"), Core.Ast.IntegerLiteral(String() + maxParams * 2))
-        );
     }
 
     func generateAssetRoutesInitialization (modulesRef: ref[Core.Ast.Node]) {
@@ -452,8 +308,8 @@
         }
     }
 
-    func generateWebSocketEndpointChecks (parent: ref[Core.Ast.Node]) {
-        var classElements: Array[ref[Core.Ast.Node]] = findWsRouteClassess(parent);
+    func generateWsRouteChecks (parent: ref[Core.Ast.Node]) {
+        var classElements: Array[ref[Core.Ast.Node]] = findWsRouteTypes(parent);
         def i: Int;
         for i = 0, i < classElements.getLength(), ++i {
             var wsRouteParam: Array[String] = getMetadataParams(classElements(i), "wsRoute");
@@ -462,74 +318,22 @@
                 continue;
             }
             validateWsRouteClass(classElements(i));
-            if isRouteTemplate(wsRouteParam(0)) {
-                validateRouteTemplate(wsRouteParam(0));
-                Spp.astMgr.insertAst(
-                    ast {
-                        if String.isEqual(method, "GET") && isWebSocketUpgrade(connection) &&
-                            matchRouteTemplate("{{wsRouteUri}}", uri, routeCaptures~ptr)
-                        {
-                            Http.setUserConnectionData(
-                                connection,
-                                createConnectionData(
-                                    "{{wsRouteUri}}", uri, routeCaptures~ptr, paramCount,
-                                    createWsRouteObject[webSocketClass]~ptr,
-                                    deleteWsRouteObject[webSocketClass]~ptr
-                                )
-                            );
-                            return 0;
-                        }
-                    },
-                    AstTemplateMap()
-                        .set(Srl.String("wsRouteUri"), Core.Ast.StringLiteral(wsRouteParam(0)))
-                        .set(Srl.String("webSocketClass"), constructElementFullReference(classElements(i)))
-                        .set(
-                            Srl.String("paramCount"),
-                            Core.Ast.IntegerLiteral(String() + countRouteParams(wsRouteParam(0)))
-                        )
-                );
-                continue;
-            }
+            validateRouteTemplate(wsRouteParam(0));
             Spp.astMgr.insertAst(
                 ast {
-                    if String.isEqual(method, "GET") && isWebSocketUpgrade(connection) &&
-                        String.isEqual(uri, "{{wsRouteUri}}")
-                    {
-                        Http.setUserConnectionData(
-                            connection,
-                            createConnectionData(
-                                createWsRouteObject[webSocketClass]~ptr,
-                                deleteWsRouteObject[webSocketClass]~ptr
-                            )
-                        );
-                        return 0;
+                    if matchRoute("{{wsRouteUri}}", uri, routeMatch) {
+                        def ws: SRef[webSocketClass];
+                        ws.construct();
+                        routeMatch.wsRoute = ws;
+                        ws.connection = connection;
+                        ws.status = WsRouteStatus.CONNECTING;
+                        return ws.onConnect();
                     }
                 },
                 AstTemplateMap()
                     .set(Srl.String("wsRouteUri"), Core.Ast.StringLiteral(wsRouteParam(0)))
                     .set(Srl.String("webSocketClass"), constructElementFullReference(classElements(i)))
             );
-        }
-    }
-
-    function generateWebSocketRegistration (modules: ref[Array[ref[Core.Ast.Node]]]) {
-        for j: Int = 0, j < modules.getLength(), ++j {
-            if findWsRouteTypes(modules(j)).getLength() > 0 {
-                Spp.astMgr.insertAst(
-                    ast {
-                        Http.setWebSocketHandler(
-                            httpContext,
-                            "**",
-                            wsConnectCallback~ptr,
-                            wsReadyCallback~ptr,
-                            wsDataCallback~ptr,
-                            wsCloseCallback~ptr,
-                            null
-                        )
-                    }
-                );
-                return;
-            }
         }
     }
 
@@ -638,13 +442,12 @@
         session~cnt~init();
         session~cnt.requestCallbackContext = requestCallbackContext;
         session~cnt.httpContext = httpContext;
-        preprocess {
-            var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
-            if modules.getLength() == 0 {
-                Spp.buildMgr.raiseBuildNotice("SPPA1002", 1, modulesRef~ast);
-            }
-            generateWebSocketRegistration(modules);
-        };
+        // CivetWeb's own uri matching differs from ours (it matches prefixes and ignores case), so we register a
+        // single handler for all uris and select the @wsRoute class in wsConnectCallback.
+        Http.setWebSocketHandler(
+            httpContext, "**", wsConnectCallback[modulesRef]~ptr, wsReadyCallback~ptr, wsDataCallback~ptr,
+            wsCloseCallback~ptr, 0
+        );
 
         return session;
     }
@@ -702,18 +505,17 @@
         // internally by the Http library. If we don't have uri we'll just return 0 and let
         // Http library handle the request instead.
         if uri == 0 return 0;
+        // WebSocket requests are matched in wsConnectCallback.
+        if isWebSocketUpgrade(connection) return 0;
 
+        def routeMatch: RouteMatch;
         preprocess {
             var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
             if modules.getLength() == 0 {
                 Spp.buildMgr.raiseBuildNotice("SPPA1002", 1, modulesRef~ast);
             }
-            generateRouteCapturesDefinition(modules);
             def i: Int;
-            for i = 0, i < modules.getLength(), ++i {
-                generateWebSocketEndpointChecks(modules(i));
-                generateBeEndpointsCalls(modules(i));
-            };
+            for i = 0, i < modules.getLength(), ++i generateBeEndpointsCalls(modules(i));
         };
 
         if String.isEqual(method, "GET") {
@@ -762,18 +564,22 @@
         return 1;
     }
 
-    func wsConnectCallback (connection: ptr[Http.Connection], userData: ptr[Void]): Int {
-        def connData: ptr[ConnectionData] = getConnectionData(connection);
-        if connData == 0 or not connData~cnt.isWebSocket() return 1;
-        connData~cnt.wsRouteData.wsRoute = connData~cnt.wsRouteData.createObject();
-        def ws: ref[WsRoute](connData~cnt.wsRouteData.wsRoute~cnt);
-        ws.connection = connection;
-        ws.status = WsRouteStatus.CONNECTING;
-        return ws.onConnect();
+    func wsConnectCallback [modulesRef: ast_ref = Root] (connection: ptr[Http.Connection], userData: ptr[Void]): Int {
+        // Freed by connectionCloseCallback, which is called even if the connection is rejected.
+        def routeMatch: ref[RouteMatch](newObj[RouteMatch]);
+        Http.setUserConnectionData(connection, routeMatch~ptr);
+        var uri: CharsPtr = Http.getRequestInfo(connection)~cnt.localUri;
+        preprocess {
+            var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
+            def i: Int;
+            for i = 0, i < modules.getLength(), ++i generateWsRouteChecks(modules(i));
+        };
+        return404(connection, uri);
+        return 1;
     }
 
     func wsReadyCallback (connection: ptr[Http.Connection], userData: ptr[Void]): Void {
-        def ws: ref[WsRoute](getConnectionData(connection)~cnt.wsRouteData.wsRoute~cnt);
+        def ws: ref[WsRoute](getMatchedRoute(connection)~cnt.wsRoute.obj);
         ws.status = WsRouteStatus.OPENED;
         ws.onReady();
     }
@@ -781,84 +587,25 @@
     func wsDataCallback (
         connection: ptr[Http.Connection], bits: Int, data: CharsPtr, dataLen: ArchWord, userData: ptr[Void]
     ): Int {
-        def ws: ref[WsRoute](getConnectionData(connection)~cnt.wsRouteData.wsRoute~cnt);
-        return ws.onFrame(bits, data, dataLen);
+        return getMatchedRoute(connection)~cnt.wsRoute.onFrame(bits, data, dataLen);
     }
 
     func wsCloseCallback (connection: ptr[Http.Connection], userData: ptr[Void]): Void {
-        def ws: ref[WsRoute](getConnectionData(connection)~cnt.wsRouteData.wsRoute~cnt);
+        def ws: ref[WsRoute](getMatchedRoute(connection)~cnt.wsRoute.obj);
         ws.status = WsRouteStatus.CLOSED;
         ws.onClose();
     }
 
-    func createWsRouteObject [WsRouteClass: type] (): ptr[WsRoute] {
-        def ws: ref[WsRouteClass](newObj[WsRouteClass]);
-        return ws~ptr~cast[ptr[WsRoute]];
-    }
-
-    func deleteWsRouteObject [WsRouteClass: type] (wsRoute: ptr[WsRoute]) {
-        def ws: ref[WsRouteClass](wsRoute~cast[ptr[WsRouteClass]]~cnt);
-        freeObj[ws];
-    }
-    
-    // Backend endpoint with a route template.
-    func createConnectionData (
-        template: CharsPtr, uri: CharsPtr, captures: ptr[array[ArchInt]], paramCount: Int
-    ): ptr[ConnectionData] {
-        def connData: ref[ConnectionData](allocObj[ConnectionData]);
-        connData~init(template, uri, captures, paramCount);
-        return connData~ptr;
-    }
-
-    // WebSocket: an upgrade request matched a @wsRoute with a route template.
-    func createConnectionData (
-        template: CharsPtr,
-        uri: CharsPtr,
-        captures: ptr[array[ArchInt]],
-        paramCount: Int,
-        createWsRouteObject: ptr[func (): ptr[WsRoute]],
-        deleteWsRouteObject: ptr[func (wsRoute: ptr[WsRoute])]
-    ): ptr[ConnectionData] {
-        def connData: ref[ConnectionData](allocObj[ConnectionData]);
-        connData~init(template, uri, captures, paramCount, createWsRouteObject, deleteWsRouteObject);
-        return connData~ptr;
-    }
-
-    // WebSocket: an upgrade request matched a @wsRoute on a plain uri.
-    func createConnectionData (
-        createWsRouteObject: ptr[func (): ptr[WsRoute]],
-        deleteWsRouteObject: ptr[func (wsRoute: ptr[WsRoute])]
-    ): ptr[ConnectionData] {
-        def connData: ref[ConnectionData](allocObj[ConnectionData]);
-        connData~init(createWsRouteObject, deleteWsRouteObject);
-        return connData~ptr;
-    }
-
     func connectionCloseCallback (connection: ptr[Http.Connection]): Void {
-        releaseConnectionData(connection);
-    }
-
-    // Frees the ConnectionData attached to the connection, and its WebSocket object, if any.
-    func releaseConnectionData (connection: ptr[Http.Connection]) {
-        def connData: ptr[ConnectionData] = getConnectionData(connection);
-        if connData == 0 return;
-        Http.setUserConnectionData(connection, 0);
-        if connData~cnt.wsRouteData.wsRoute != 0 {
-            connData~cnt.wsRouteData.deleteObject(connData~cnt.wsRouteData.wsRoute);
-        }
-        freeObj[connData~cnt];
-    }
-
-    func getConnectionData (connection: ptr[Http.Connection]): ptr[ConnectionData] {
-        def connData: ptr[ConnectionData] = Http.getUserConnectionData(connection)~cast[ptr[ConnectionData]];
-        return connData;
+        var routeMatch: ptr[RouteMatch] = getMatchedRoute(connection);
+        if routeMatch != 0 freeObj[routeMatch~cnt];
     }
 
     @expname[strcasecmp]
     func compareIgnoringCase (first: CharsPtr, second: CharsPtr): Int;
 
     func isWebSocketUpgrade (connection: ptr[Http.Connection]): Bool {
-        def upgrade: CharsPtr = Http.getHeader(connection, "Upgrade");
+        var upgrade: CharsPtr = Http.getHeader(connection, "Upgrade");
         return upgrade != 0 and compareIgnoringCase(upgrade, "websocket") == 0;
     }
 
@@ -873,90 +620,83 @@
 
     // Route Templates
 
-    // Returns the match attached to the connection if the current request matched a route template, or 0
-    // otherwise (plain uris)
+    // Returns the route that the current request matched, or 0 if there is none.
     func getMatchedRoute (conn: ptr[Http.Connection]): ptr[RouteMatch] {
-        def connData: ptr[ConnectionData] = getConnectionData(conn);
-        if connData == 0 return 0;
-        if not connData~cnt.hasRouteMatch() return 0;
-        return connData~cnt.routeMatch~ptr;
+        return Http.getUserConnectionData(conn)~cast[ptr[RouteMatch]];
     }
 
-    // Returns the template the current request matched, e.g. "/org/{id}/users", or 0 if the request
-    // didn't match a route template endpoint.
+    // Returns the route the current request matched, e.g. "/org/{id}/users", or 0 if there is none.
     func getRouteTemplate (conn: ptr[Http.Connection]): CharsPtr {
-        def routeMatch: ptr[RouteMatch] = getMatchedRoute(conn);
+        var routeMatch: ptr[RouteMatch] = getMatchedRoute(conn);
         if routeMatch == 0 return 0;
         return routeMatch~cnt.template;
     }
 
+    // Returns the params of the matched route. If a name is repeated, the last one wins.
     func getRouteParams (conn: ptr[Http.Connection]): Map[String, String] {
-        def routeMatch: ptr[RouteMatch] = getMatchedRoute(conn);
-        if routeMatch == 0 return Map[String, String]();
-        return routeMatch~cnt.getParams();
+        def params: Map[String, String];
+        var routeMatch: ptr[RouteMatch] = getMatchedRoute(conn);
+        if routeMatch == 0 return params;
+        var uri: CharsPtr = Http.getRequestInfo(conn)~cnt.localUri;
+        var template: CharsPtr = routeMatch~cnt.template;
+        var t: ArchInt = 0;
+        def i: Int;
+        for i = 0, i < routeMatch~cnt.captures.getLength(), i += 2 {
+            while template~cnt(t) != '{' { ++t };
+            var nameStart: ArchInt = t + 1;
+            while template~cnt(t) != '}' { ++t };
+            var start: ArchInt = routeMatch~cnt.captures(i);
+            params.set(String(template + nameStart, t - nameStart), String(uri + start, routeMatch~cnt.captures(i + 1) - start));
+        }
+        return params;
     }
 
-    // Returns true if `uri` matches the route `template`, and writes the start/end positions of each
-    // param into `captures` (2 entries per param, in template order).
-    func matchRouteTemplate (template: CharsPtr, uri: CharsPtr, captures: ptr[array[ArchInt]]): Bool {
-        def t: ArchInt = 0;
-        def u: ArchInt = 0;
-        def k: Int = 0;
-        while 1 {
-            def tc: Char = template~cnt(t);
-            if tc == 0 return uri~cnt(u) == 0; // Both must end together.
-            if tc == '{' {
-                // Skip the param name.
+    // Checks whether `uri` matches the route `template`, which may or may not have params, and fills `routeMatch`.
+    func matchRoute (template: CharsPtr, uri: CharsPtr, routeMatch: ref[RouteMatch]): Bool {
+        routeMatch.template = template;
+        routeMatch.captures.clear();
+        var t: ArchInt = 0;
+        var u: ArchInt = 0;
+        while template~cnt(t) != 0 {
+            if template~cnt(t) == '{' {
                 while template~cnt(t) != '}' { ++t };
                 ++t;
-                // Length of the fixed text after the param, up to the end of the template segment.
-                def suffixLen: ArchInt = 0;
+                // Fixed text following the param within the same segment.
+                var suffixLen: ArchInt = 0;
                 while template~cnt(t + suffixLen) != 0 and template~cnt(t + suffixLen) != '/' { ++suffixLen };
-                // End of the current uri segment.
-                def segEnd: ArchInt = u;
-                while uri~cnt(segEnd) != 0 and uri~cnt(segEnd) != '/' { ++segEnd };
-                if segEnd - u < suffixLen return false; // No room for the fixed text.
-                captures~cnt(2 * k) = u;
-                captures~cnt(2 * k + 1) = segEnd - suffixLen;
-                u = segEnd - suffixLen;
-                ++k;
-                continue;
+                var end: ArchInt = u;
+                while uri~cnt(end) != 0 and uri~cnt(end) != '/' { ++end };
+                end -= suffixLen;
+                if end < u return false;
+                routeMatch.captures.add(u);
+                routeMatch.captures.add(end);
+                u = end;
+            } else {
+                if uri~cnt(u) != template~cnt(t) return false;
+                ++t;
+                ++u;
             }
-            if uri~cnt(u) != tc return false; // Fixed text must be identical.
-            ++t;
-            ++u;
         }
-        return false;
-    }
-
-    func isRouteTemplate (uri: String): Bool {
-        return uri.find('{') != -1;
-    }
-
-    func countRouteParams (uri: String): Int {
-        def count: Int = 0;
-        def i: ArchInt;
-        for i = 0, i < uri.getLength(), ++i if uri(i) == '{' { ++count };
-        return count;
+        return uri~cnt(u) == 0;
     }
 
     // Checks a route template at build time, so mistakes fail the build with a clear message.
     func validateRouteTemplate (template: String) {
-        def len: ArchInt = template.getLength();
-        def i: ArchInt = 0;
-        def segmentParams: Int = 0;
+        var len: ArchInt = template.getLength();
+        var i: ArchInt = 0;
+        var segmentParams: Int = 0;
         while i < len {
-            def c: Char = template(i);
+            var c: Char = template(i);
             if c == '/' segmentParams = 0;
             if c == '{' {
-                def end: ArchInt = template.find(i, '}');
+                var end: ArchInt = template.find(i, '}');
                 if end == -1 {
                     System.fail(1, String("Invalid beEndpoint route; missing closing bracket at the end of the param name '}': ") + template);
                 }
                 if end == i + 1 {
                     System.fail(1, String("Invalid beEndpoint route; empty param name: ") + template);
                 }
-                def name: String = template.slice(i + 1, end - i - 1);
+                var name: String = template.slice(i + 1, end - i - 1);
                 if name.find('{') != -1 {
                     System.fail(1, String("Invalid beEndpoint route; '{' inside a param name: ") + template);
                 }
@@ -984,11 +724,11 @@
     }
 
     func validateWsRouteClass (classElement: ref[Core.Ast.Node]) {
-        def vars: Array[ref[Core.Ast.Node]] = Spp.astMgr.getClassVars(classElement);
+        var vars: Array[ref[Core.Ast.Node]] = Spp.astMgr.getClassVars(classElement);
         if vars.getLength() > 0 {
             def injection: ref[Core.Ast.Node](vars(0).owner.getMetadata("injection"));
-            def isInjected: Bool = injection~ptr != 0;
-            def isWsRoute: Bool = Spp.astMgr.traceType(vars(0))~ptr == WsRoute~ast~ptr;
+            var isInjected: Bool = injection~ptr != 0;
+            var isWsRoute: Bool = Spp.astMgr.traceType(vars(0))~ptr == WsRoute~ast~ptr;
             if isInjected and isWsRoute return;
         }
         System.fail(
@@ -1028,14 +768,6 @@
         return Spp.astMgr.findElements(
             ast { elementType == "function" && metadata == "beEndpoint" },
             modulesRef,
-            Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
-        );
-    }
-
-    func findWsRouteClassess (parent: ref[Core.Ast.Node]): Array[ref[Core.Ast.Node]] {
-        return Spp.astMgr.findElements(
-            ast { metadata == "wsRoute" },
-            parent,
             Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
         );
     }

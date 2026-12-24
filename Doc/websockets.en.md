@@ -53,8 +53,8 @@ class RoomSocket {
     @injection def wsRoute: WsRoute;
 
     handler (this: WsRoute).onReady() : Void set_ptr {
-        def params: Map[String, String] = getRouteParams(this.connection);
-        def room: String = params(String("room"));
+        var params: Map[String, String] = getRouteParams(this.connection);
+        var room: String = params(String("room"));
         this.sendText((String("welcome to room ") + room).buf);
     }
 }
