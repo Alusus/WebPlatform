@@ -321,13 +321,12 @@
             validateRouteTemplate(wsRouteParam(0));
             Spp.astMgr.insertAst(
                 ast {
-                    if matchRoute("{{wsRouteUri}}", uri, routeMatch) {
-                        def ws: SRef[webSocketClass];
-                        ws.construct();
-                        routeMatch.wsRoute = ws;
-                        ws.connection = connection;
-                        ws.status = WsRouteStatus.CONNECTING;
-                        return ws.onConnect();
+                    if routeMatch.wsRoute.isNull() {
+                        if matchRoute("{{wsRouteUri}}", uri, routeMatch) {
+                            def ws: SRef[webSocketClass];
+                            ws.construct();
+                            routeMatch.wsRoute = ws;
+                        }
                     }
                 },
                 AstTemplateMap()
@@ -428,13 +427,8 @@
         };
 
         // Start the HTTP server.
-        var callbacks: Http.Callbacks;
-        Memory.set(callbacks~ptr, 0, Http.Callbacks~size);
-        callbacks.beginRequest = requestCallback[modulesRef]~ptr;
-        // Called once when a connection closes, whatever happened on it.
-        callbacks.connectionClose = connectionCloseCallback~ptr;
         var httpContext: ptr[Http.Context] = Http.startServer(
-            callbacks~ptr, requestCallbackContext.obj~ptr, options.buf~ptr
+            requestCallback[modulesRef]~ptr, requestCallbackContext.obj~ptr, options
         );
         if httpContext == 0 return 0;
 
@@ -565,16 +559,32 @@
     }
 
     func wsConnectCallback [modulesRef: ast_ref = Root] (connection: ptr[Http.Connection], userData: ptr[Void]): Int {
-        // Freed by connectionCloseCallback, which is called even if the connection is rejected.
+        // CivetWeb fails the handshake if the key is 64 chars or longer (valid keys are 24), and it does that after
+        // this callback without calling wsCloseCallback, so we need to reject those before allocating anything.
+        if String.getLength(Http.getHeader(connection, "Sec-WebSocket-Key")) >= 64 {
+            Http.print(connection, "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n");
+            return 1;
+        }
+
         def routeMatch: ref[RouteMatch](newObj[RouteMatch]);
-        Http.setUserConnectionData(connection, routeMatch~ptr);
         var uri: CharsPtr = Http.getRequestInfo(connection)~cnt.localUri;
         preprocess {
             var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
             def i: Int;
             for i = 0, i < modules.getLength(), ++i generateWsRouteChecks(modules(i));
         };
-        return404(connection, uri);
+        if routeMatch.wsRoute.isNull() {
+            return404(connection, uri);
+        } else {
+            Http.setUserConnectionData(connection, routeMatch~ptr);
+            routeMatch.wsRoute.connection = connection;
+            routeMatch.wsRoute.status = WsRouteStatus.CONNECTING;
+            // Once accepted, routeMatch is freed by wsCloseCallback.
+            if routeMatch.wsRoute.onConnect() == 0 return 0;
+            Http.setUserConnectionData(connection, 0);
+        }
+        // CivetWeb doesn't call wsCloseCallback for rejected connections.
+        freeObj[routeMatch];
         return 1;
     }
 
@@ -591,14 +601,11 @@
     }
 
     func wsCloseCallback (connection: ptr[Http.Connection], userData: ptr[Void]): Void {
-        def ws: ref[WsRoute](getMatchedRoute(connection)~cnt.wsRoute.obj);
-        ws.status = WsRouteStatus.CLOSED;
-        ws.onClose();
-    }
-
-    func connectionCloseCallback (connection: ptr[Http.Connection]): Void {
-        var routeMatch: ptr[RouteMatch] = getMatchedRoute(connection);
-        if routeMatch != 0 freeObj[routeMatch~cnt];
+        def routeMatch: ref[RouteMatch](getMatchedRoute(connection)~cnt);
+        routeMatch.wsRoute.status = WsRouteStatus.CLOSED;
+        routeMatch.wsRoute.onClose();
+        Http.setUserConnectionData(connection, 0);
+        freeObj[routeMatch];
     }
 
     @expname[strcasecmp]
