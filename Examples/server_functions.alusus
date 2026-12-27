@@ -1,0 +1,204 @@
+import "Srl/Console";
+import "Apm";
+Apm.importPackage("Alusus/WebPlatform@1.0");
+use Srl;
+use WebPlatform;
+
+// A small notes app. The frontend calls the backend's server functions like normal functions: no routes, no HTTP
+// requests and no JSON. Log in with the username `demo` and the password `1234`.
+
+//==============================================================================
+// Shared Error Codes
+
+// Plain constants, so both the backend and the frontend can use them.
+module AppErrors {
+    def INVALID_LOGIN: "invalid_login";
+    def UNAUTHORIZED: "unauthorized";
+    def INVALID_NOTE: "invalid_note";
+}
+
+//==============================================================================
+// Backend
+
+module Backend {
+    def MAX_NOTE_LENGTH: 200;
+    def DEMO_TOKEN: "demo-token";
+    var notes: Array[String];
+
+    func isLoggedIn (): Bool {
+        return getRequestAuthToken() == DEMO_TOKEN;
+    }
+
+    // Returns a token that the frontend sends with its next calls.
+    @beServerFunction
+    func logIn (username: String, password: String): Possible[String] {
+        if username != "demo" or password != "1234" {
+            return Possible[String].failure(
+                GenericError.new(String(AppErrors.INVALID_LOGIN), String("Wrong username or password."))
+            );
+        }
+        return Possible[String].success(String(DEMO_TOKEN));
+    }
+
+    // Adds a note and returns the number of notes.
+    @beServerFunction
+    func addNote (text: String): Possible[Int] {
+        if not isLoggedIn() {
+            return Possible[Int].failure(GenericError.new(String(AppErrors.UNAUTHORIZED), String("Please log in.")));
+        }
+        var note: String = text.trim();
+        if note == "" or note.getLength() > MAX_NOTE_LENGTH {
+            return Possible[Int].failure(
+                GenericError.new(String(AppErrors.INVALID_NOTE), String("A note must have 1 to 200 characters."))
+            );
+        }
+        notes.add(note);
+        return Possible[Int].success(notes.getLength());
+    }
+
+    // Returns all the notes, one per line.
+    @beServerFunction
+    func getNotes (): Possible[String] {
+        if not isLoggedIn() {
+            return Possible[String].failure(GenericError.new(String(AppErrors.UNAUTHORIZED), String("Please log in.")));
+        }
+        return Possible[String].success(String.merge(notes, "\n"));
+    }
+}
+
+//==============================================================================
+// Frontend
+
+module Frontend {
+    var usernameInput: SRef[Input];
+    var passwordInput: SRef[Input];
+    var noteInput: SRef[Input];
+    var statusText: SRef[Text];
+    var notesBox: SRef[Box];
+
+    func showError (err: ref[Error]) {
+        if err.getCode() == WebPlatform.Errors.SERVER_FUNCTION_NETWORK_ERROR {
+            // The server didn't answer, so we can't know whether the call ran.
+            statusText.text = String("Can't reach the server. Try again.");
+        } else {
+            // Our own errors (AppErrors) carry a message for the user.
+            statusText.text = err.getMessage();
+        }
+    }
+
+    func onLogIn (username: String, password: String) {
+        Backend.logIn(username, password).then[Int](closure (token: String, p: ref[Promises.Promise[Int]]) {
+            // Every server function call sends it from now on as `Authorization: Bearer <token>`.
+            serverFunctionSettings.authToken = token;
+            statusText.text = String("Logged in.");
+            Frontend.loadNotes();
+            p.resolve(0);
+        }).catch(closure (err: SRef[Error], p: ref[Promises.Promise[Int]]) {
+            Frontend.showError(err.obj);
+            p.resolve(0);
+        });
+    }
+
+    func onLogOut {
+        serverFunctionSettings.authToken = String();
+        notesBox.removeAllChildren();
+        statusText.text = String("Logged out.");
+    }
+
+    func onAddNote (text: String) {
+        Backend.addNote(text).then[Int](closure (count: Int, p: ref[Promises.Promise[Int]]) {
+            statusText.text = String("Notes: ") + count;
+            Frontend.loadNotes();
+            p.resolve(0);
+        }).catch(closure (err: SRef[Error], p: ref[Promises.Promise[Int]]) {
+            Frontend.showError(err.obj);
+            p.resolve(0);
+        });
+    }
+
+    func loadNotes {
+        Backend.getNotes().then[Int](closure (allNotes: String, p: ref[Promises.Promise[Int]]) {
+            notesBox.removeAllChildren();
+            if allNotes != "" {
+                var lines: Array[String] = allNotes.split("\n");
+                var i: Int;
+                for i = 0, i < lines.getLength(), ++i {
+                    notesBox.addChildren({ Text(String("• ") + lines(i)) });
+                }
+            }
+            p.resolve(0);
+        }).catch(closure (err: SRef[Error], p: ref[Promises.Promise[Int]]) {
+            Frontend.showError(err.obj);
+            p.resolve(0);
+        });
+    }
+
+    func makeButton (label: CharsPtr): SRef[Button] {
+        return Button(String(label)).{
+            style.{
+                padding = Length4.pt(6, 14);
+                borderRadius = Length4.pt(6);
+                borderWidth = Length4.pt(0);
+                background = Background(Color(139, 92, 246));
+                fontColor = Color(255, 255, 255);
+                cursor = Cursor.POINTER;
+            };
+        };
+    }
+
+    @uiEndpoint["/"]
+    @title["WebPlatform Example - Server Functions"]
+    func main {
+        Window.instance.setView(Box({}).{
+            style.{
+                display = Display.FLEX;
+                layout = Layout.COLUMN;
+                gap = Length.pt(12);
+                padding = Length4.pt(24);
+                width = Length.pt(400);
+            };
+            addChildren({
+                Text(String("Notes")).{ style.fontSize = Length.pt(24); },
+                Input().{ usernameInput = this; placeholder = String("Username (demo)"); },
+                Input().{
+                    passwordInput = this;
+                    inputType = String("password");
+                    placeholder = String("Password (1234)");
+                },
+                Box({}).{
+                    style.{ display = Display.FLEX; layout = Layout.ROW; gap = Length.pt(8); };
+                    addChildren({
+                        makeButton("Log in").{
+                            onClick.connect(closure (widget: ref[Widget], payload: ref[Int]) {
+                                Frontend.onLogIn(Frontend.usernameInput.getText(), Frontend.passwordInput.getText());
+                            });
+                        },
+                        makeButton("Log out").{
+                            onClick.connect(closure (widget: ref[Widget], payload: ref[Int]) {
+                                Frontend.onLogOut();
+                            });
+                        }
+                    });
+                },
+                Input().{ noteInput = this; placeholder = String("A new note"); },
+                makeButton("Add note").{
+                    onClick.connect(closure (widget: ref[Widget], payload: ref[Int]) {
+                        Frontend.onAddNote(Frontend.noteInput.getText());
+                        Frontend.noteInput.setText(String());
+                    });
+                },
+                Text(String()).{ statusText = this; style.fontColor = Color(120, 120, 120); },
+                Box({}).{
+                    notesBox = this;
+                    style.{ display = Display.FLEX; layout = Layout.COLUMN; gap = Length.pt(4); };
+                }
+            });
+        });
+
+        runEventLoop();
+    }
+}
+
+Console.print("Starting server on port 8010...\nURL: http://localhost:8010/\n");
+def serverModules: { Backend, Frontend };
+buildAndRunServer[serverModules](Array[CharsPtr]({ "listening_ports", "8010", "static_file_max_age", "0" }));

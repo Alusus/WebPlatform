@@ -33,6 +33,7 @@
     ترجمة ar خزن_مسبق: preCache؛
     ترجمة ar خزن_تفاعلي: dynCache؛
     ترجمة ar منفذ_بياني: beEndpoint؛
+    ترجمة ar دالة_خادم: beServerFunction؛
     ترجمة ar مسار_مقبس: wsRoute؛
     ترجمة ar مسار_موارد: assetsRoute؛
 
@@ -70,6 +71,16 @@
     ترجمة ar ألغ_المؤقت: cancelTimeout؛
     ترجمة ar أرسل_نداء: sendRequest؛
     ترجمة ar ألغ_نداء: cancelRequest؛
+
+    // دوال الخادم.
+    ترجمة ar هات_رمز_مصادقة_الطلب: getRequestAuthToken؛
+    ترجمة ar هات_ارتباط_الطلب: getRequestCookie؛
+    ترجمة ar إعدادات_دوال_الخادم: serverFunctionSettings؛
+    ترجمة ar إعـدادات_دوال_الخادم: ServerFunctionSettings؛
+    @دمج صنف إعـدادات_دوال_الخادم {
+        ترجمة ar رمز_المصادقة: authToken؛
+        ترجمة ar مهلة_الانتظار: timeoutMs؛
+    }
     ترجمة ar حمل_خط: loadFont؛
     ترجمة ar حمل_بريمج_جافاسكريبت: loadJsScript؛
     ترجمة ar استدع_دالة_جافاسكريبت: callCustomJsFn؛
@@ -1020,5 +1031,9 @@
         ترجمة ar _تحميل_صورة_: IMAGE_LOAD؛
         ترجمة ar _تحميل_خط_: FONT_LOAD؛
         ترجمة ar _تحميل_بريمج_جافاسكريبت_: JS_SCRIPT_LOAD؛
+        ترجمة ar _خطأ_شبكة_دالة_الخادم_: SERVER_FUNCTION_NETWORK_ERROR؛
+        ترجمة ar _رد_غير_متوقع_من_دالة_الخادم_: SERVER_FUNCTION_UNEXPECTED_RESPONSE؛
+        ترجمة ar _طلب_دالة_الخادم_كبير_جدا_: SERVER_FUNCTION_REQUEST_TOO_LARGE؛
+        ترجمة ar _معطيات_دالة_الخادم_غير_صالحة_: SERVER_FUNCTION_INVALID_ARGS؛
     }
 }

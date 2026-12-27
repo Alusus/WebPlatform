@@ -25,6 +25,7 @@ import "Srl/System";
 import "Srl/Fs";
 import "Srl/refs";
 import "Srl/errors";
+import "Srl/Possible";
 import "compiler";
 import "Build";
 import "Apm";
@@ -36,6 +37,7 @@ Apm.importPackage("Alusus/MarkdownTranslator@1.0");
 Apm.importPackage("Alusus/Promises@1.0");
 
 import "WebPlatform/server";
+import "WebPlatform/server_functions";
 import "WebPlatform/browser_api";
 import "WebPlatform/frontend_helpers";
 import "WebPlatform/Styling/Color";
@@ -116,5 +118,9 @@ import "WebPlatform/i18n";
         def IMAGE_LOAD: "webplatform_image_load";
         def FONT_LOAD: "webplatform_font_load";
         def JS_SCRIPT_LOAD: "webplatform_js_script_load";
+        def SERVER_FUNCTION_NETWORK_ERROR: "webplatform_server_function_network_error";
+        def SERVER_FUNCTION_UNEXPECTED_RESPONSE: "webplatform_server_function_unexpected_response";
+        def SERVER_FUNCTION_REQUEST_TOO_LARGE: "webplatform_server_function_request_too_large";
+        def SERVER_FUNCTION_INVALID_ARGS: "webplatform_server_function_invalid_args";
     }
 }
