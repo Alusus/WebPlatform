@@ -256,6 +256,33 @@
         }
     }
 
+    func generateServerFunctionCalls (parent: ref[Core.Ast.Node]) {
+        var elements: Array[ref[Core.Ast.Node]] = Spp.astMgr.findElements(
+            ast { elementType == "function" && metadata == "beServerFunctionHandler" },
+            parent,
+            Spp.SeekerFlags.SKIP_OWNERS | Spp.SeekerFlags.SKIP_USES | Spp.SeekerFlags.SKIP_CHILDREN
+        );
+        def i: Int;
+        for i = 0, i < elements.getLength(), ++i {
+            var uriParams: Array[String] = getMetadataParams(elements(i), "beServerFunctionHandler");
+            if uriParams.getLength() < 1 {
+                Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, elements(i));
+                continue;
+            }
+            Spp.astMgr.insertAst(
+                ast {
+                    if String.isEqual(method, "POST") && String.isEqual(uri, "{{handlerUri}}") {
+                        fullref(connection);
+                        return 1;
+                    }
+                },
+                AstTemplateMap()
+                    .set(Srl.String("handlerUri"), Core.Ast.StringLiteral(uriParams(0)))
+                    .set(Srl.String("fullref"), constructElementFullReference(elements(i)))
+            );
+        }
+    }
+    
     func generateBeEndpointsCalls (parent: ref[Core.Ast.Node]) {
         var elements : Array[ref[Core.Ast.Node]] = findBeEndpointFunctions(parent);
         def i: Int;
@@ -528,6 +555,7 @@
             for i = 0, i < modules.getLength(), ++i {
                 generateWebSocketEndpointChecks(modules(i));
                 generateBeEndpointsCalls(modules(i));
+                generateServerFunctionCalls(modules(i));
             };
         };
 

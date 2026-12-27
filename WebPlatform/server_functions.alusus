@@ -1,0 +1,433 @@
+/*
+ * Copyright (C) 2026 Sarmad Abdullah
+ *
+ * This file is part of Alusus WebPlatform library.
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with this library; if not, see <https://www.gnu.org/licenses/>.
+ */
+
+@merge module WebPlatform {
+    use Srl;
+
+    def SERVER_FUNCTION_ERROR_STATUS: 422;
+
+    // Config, read from env vars, with defaults.
+
+    func getServerFunctionUriPrefix (): String {
+        var value: CharsLptr = System.getEnv("SERVER_FUNCTION_URI_PREFIX");
+        if value == 0 or value~cnt(0) == 0 return String("/_sf/");
+        return value;
+    }
+
+    func getServerFunctionMaxBodySize (): Int[64] {
+        var value: CharsLptr = System.getEnv("SERVER_FUNCTION_MAX_BODY_SIZE");
+        if value == 0 return 1048576;
+        var size: Int[64] = String.parseInt(value);
+        if size <= 0 return 1048576;
+        return size;
+    }
+
+    // Modifier Handler
+
+    func beServerFunction (node: ref[Core.Ast.Node], params: ref[Core.Ast.Node]) {
+        if not Core.Basic.isDerivedFrom[node, Core.Ast.Definition] {
+            Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, node);
+            return;
+        }
+        var serverFn: ref[Core.Ast.Node](Core.Basic.MapContainerOf[node, Core.Ast.Node].getElement("subject"));
+        if serverFn~ptr == 0 or not Core.Basic.isDerivedFrom[serverFn, Spp.Ast.Function] {
+            Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, node);
+            return;
+        }
+        var serverFnType: ref[Core.Ast.Node](Core.Basic.MapContainerOf[serverFn, Core.Ast.Node].getElement("type"));
+        // A function without params, `()`, has no `argTypes` element at all, so serverFnArgs stays null and
+        // argCount stays 0.
+        var serverFnArgsNode: ref[Core.Ast.Node](
+            Core.Basic.MapContainerOf[serverFnType, Core.Ast.Node].getElement("argTypes")
+        );
+        var serverFnArgs: ref[Core.Basic.MapContaining[Core.Ast.Node]](
+            nullRef[Core.Basic.MapContaining[Core.Ast.Node]]
+        );
+        var argCount: Int = 0;
+        if serverFnArgsNode~ptr != 0 {
+            serverFnArgs~no_deref = Core.Basic.MapContainerOf[serverFnArgsNode, Core.Ast.Node];
+            argCount = serverFnArgs.getElementCount()~cast[Int];
+        }
+
+        var serverFnName: String = castRef[Core.Basic.BindingOf[node].getMember("name"), Core.Basic.TiStr].value;
+        var renamedServerFnName: String = String("_") + serverFnName;
+
+        var possibleRetType: ref[Core.Ast.Node](
+            Core.Basic.MapContainerOf[serverFnType, Core.Ast.Node].getElement("retType")
+        );
+        var resultType: ref[Spp.Ast.Type](getPossibleParamType(possibleRetType));
+        if resultType~ptr == 0 {
+            Console.print("WebPlatform: server function `%s` must return Possible[T].\n", serverFnName.buf);
+            Spp.buildMgr.raiseBuildNotice("SPPG1023", 1, node);
+            return;
+        }
+
+        var uri: String = getServerFunctionUriPrefix() + getServerFunctionQualifiedName(node, serverFnName);
+
+        var clientDef: SRef[Core.Ast.Node] = generateClientFunction(
+            serverFnName, uri, serverFnType, serverFnArgs, argCount, resultType
+        );
+        var handlerDef: SRef[Core.Ast.Node] = generateHandlerFunction(
+            serverFnName, renamedServerFnName, uri, serverFnArgs, argCount, possibleRetType, resultType
+        );
+
+        // Rename the user's function, then insert the generated functions right after it.
+        Core.Basic.BindingOf[node].setMember("name", Core.Basic.TiStr(renamedServerFnName));
+        var owner: Core.Basic.DynContainerOf[node.owner, Core.Ast.Node];
+        var index: Int = owner.findElementIndex(node) + 1;
+        Spp.astMgr.addPossiblyMergeableElement(clientDef, owner, index);
+        Spp.astMgr.addPossiblyMergeableElement(handlerDef, owner, index);
+    }
+
+    // Code Generation
+
+    // Returns serverFnName prefixed with the names of the modules containing it, e.g. `Backend_addUser`.
+    func getServerFunctionQualifiedName (node: ref[Core.Ast.Node], serverFnName: String): String {
+        var result: String = serverFnName;
+        var current: ref[Core.Ast.Node](node.owner);
+        while current~ptr != 0 {
+            if Core.Basic.isDerivedFrom[current, Core.Ast.Definition] {
+                var ownerName: String = castRef[
+                    Core.Basic.BindingOf[current].getMember("name"), Core.Basic.TiStr
+                ].value;
+                if ownerName != "" result = ownerName + "_" + result;
+            }
+            current~no_deref = current.owner;
+        }
+        return result;
+    }
+
+    // Returns the `T` of a `Possible[T]` return type, or null if the return type isn't a Possible. It checks the real
+    // type, as the compiler resolves it.
+    func getPossibleParamType (possibleRetType: ref[Core.Ast.Node]): ref[Spp.Ast.Type] {
+        if possibleRetType~ptr == 0 return nullRef[Spp.Ast.Type];
+        var instanceType: ref[Spp.Ast.Type](Spp.astMgr.traceType(possibleRetType));
+        if instanceType~ptr == 0 or instanceType.owner~ptr == 0 return nullRef[Spp.Ast.Type];
+        var instanceScope: ref[Core.Ast.Node](instanceType.owner);
+        if instanceScope.owner~ptr != Root.Srl.Possible~ast~ptr return nullRef[Spp.Ast.Type];
+        var scope: ref[Core.Basic.Containing[Core.Ast.Node]](Core.Basic.ContainerOf[instanceScope, Core.Ast.Node]);
+        var i: Int;
+        for i = 0, i < scope.getElementCount()~cast[Int], ++i {
+            var element: ref[Core.Ast.Node](scope.getElement(i));
+            if element~ptr != 0 and Core.Basic.isDerivedFrom[element, Core.Ast.Definition] {
+                return Spp.astMgr.traceType(Core.Basic.MapContainerOf[element, Core.Ast.Node].getElement("subject"));
+            }
+        }
+        return nullRef[Spp.Ast.Type];
+    }
+
+    func addServerFunctionStatement (body: ref[Core.Ast.Node], stmt: SRef[Core.Ast.Node]) {
+        Core.Basic.DynContainerOf[body, Core.Ast.Node].addElement(stmt.obj);
+    }
+
+    func generateClientFunction (
+        serverFnName: String, uri: String, serverFnType: ref[Core.Ast.Node],
+        serverFnArgs: ref[Core.Basic.MapContaining[Core.Ast.Node]], argCount: Int, resultType: ref[Spp.Ast.Type]
+    ): SRef[Core.Ast.Node] {
+        var clientFn: SRef[Core.Ast.Node] = Spp.astMgr.buildAst(
+            (ast func {
+                var __sfBody: Srl.StringBuilder[JsonStringBuilderMixin](256, 256);
+                __sfBody.append("{");
+            }),
+            AstTemplateMap()
+        );
+        var clientFnBody: ref[Core.Ast.Node](Core.Basic.MapContainerOf[clientFn.obj, Core.Ast.Node].getElement("body"));
+
+        // One `"key": value` pair per server function arg name.
+        var i: Int;
+        for i = 0 , i < argCount, ++i {
+            var argName: String = serverFnArgs.getElementKey(i);
+            var keyPrefix: String;
+            if i > 0 keyPrefix = ",";
+            keyPrefix += String("\"") + argName + "\":";
+            addServerFunctionStatement(clientFnBody, Spp.astMgr.buildAst(
+                (ast __sfBody.append(keyPrefix)),
+                AstTemplateMap().set(String("keyPrefix"), Core.Ast.StringLiteral(keyPrefix))
+            ));
+            addServerFunctionStatement(clientFnBody, Spp.astMgr.buildAst(
+                (ast __sfBody.appendJsonValue(argName)),
+                AstTemplateMap().set(String("argName"), Core.Ast.Identifier(argName))
+            ));
+        }
+        addServerFunctionStatement(clientFnBody, Spp.astMgr.buildAst((ast __sfBody.append("}")), AstTemplateMap()));
+
+        addServerFunctionStatement(clientFnBody, Spp.astMgr.buildAst(
+            (ast var __sfPromise: Srl.SRef[Promises.Promise[type1]] = Promises.Promise[type2].new()),
+            AstTemplateMap()
+                .set(String("type1"), Core.Ast.Passage(resultType))
+                .set(String("type2"), Core.Ast.Passage(resultType))
+        ));
+        addServerFunctionStatement(clientFnBody, Spp.astMgr.buildAst(
+            (ast var __sfHeaders: Srl.String = WebPlatform.getServerFunctionRequestHeaders()), AstTemplateMap()
+        ));
+        addServerFunctionStatement(clientFnBody, Spp.astMgr.buildAst(
+            (ast WebPlatform.sendRequest(
+                "POST", uri, __sfHeaders.buf, __sfBody~cast[Srl.String].buf,
+                WebPlatform.serverFunctionSettings.timeoutMs,
+                closure (__sfResponse: Json) {
+                    WebPlatform.settleServerFunctionPromise[resultType](__sfPromise, __sfResponse);
+                }
+            )),
+            AstTemplateMap()
+                .set(String("uri"), Core.Ast.StringLiteral(uri))
+                .set(String("resultType"), Core.Ast.Passage(resultType))
+        ));
+        addServerFunctionStatement(clientFnBody, Spp.astMgr.buildAst((ast return __sfPromise), AstTemplateMap()));
+        
+        var clientFnRetType: SRef[Core.Ast.Node] = Spp.astMgr.buildAst(
+            (ast Srl.SRef[Promises.Promise[type]]),
+            AstTemplateMap().set(String("type"), Core.Ast.Passage(resultType))
+        );
+        var clientFnType: SRef[Core.Ast.Node] = Spp.astMgr.cloneAst(serverFnType, serverFnType);
+        Core.Basic.MapContainerOf[clientFnType.obj, Core.Ast.Node].setElement("retType", clientFnRetType.obj);
+        Core.Basic.MapContainerOf[clientFn.obj, Core.Ast.Node].setElement("type", clientFnType.obj);
+
+        return Spp.astMgr.buildAst(
+            (ast def name: clientFn),
+            AstTemplateMap()
+                .set(String("name"), Core.Ast.StringLiteral(serverFnName))
+                .set(String("clientFn"), clientFn.obj)
+        );
+    }
+
+    func generateHandlerFunction (
+        serverFnName: String, renamedServerFnName: String, uri: String,
+        serverFnArgs: ref[Core.Basic.MapContaining[Core.Ast.Node]], argCount: Int,
+        possibleRetType: ref[Core.Ast.Node], resultType: ref[Spp.Ast.Type]
+    ): SRef[Core.Ast.Node] {
+        var handlerFn: SRef[Core.Ast.Node] = Spp.astMgr.buildAst(
+            (ast func (__sfConn: ptr[Http.Connection]) {
+                var __sfBodyStr: Srl.String;
+                if not WebPlatform.readServerFunctionBody(__sfConn, __sfBodyStr) {
+                    WebPlatform.sendServerFunctionError(
+                        __sfConn, 413, WebPlatform.Errors.SERVER_FUNCTION_REQUEST_TOO_LARGE,
+                        "Request body is too large."
+                    );
+                    return;
+                }
+                var __sfJson: Json(__sfBodyStr.buf);
+            }),
+            AstTemplateMap()
+        );
+        var handlerFnBody: ref[Core.Ast.Node](
+            Core.Basic.MapContainerOf[handlerFn.obj, Core.Ast.Node].getElement("body")
+        );
+
+        if argCount > 0 {
+            addServerFunctionStatement(handlerFnBody, Spp.astMgr.buildAst(
+                (ast if not __sfJson.isObject() {
+                    WebPlatform.sendServerFunctionError(
+                        __sfConn, WebPlatform.SERVER_FUNCTION_ERROR_STATUS,
+                        WebPlatform.Errors.SERVER_FUNCTION_INVALID_ARGS, "Request body must be a JSON object."
+                    );
+                    return;
+                }),
+                AstTemplateMap()
+            ));
+        }
+
+        // The args of the call to the user's server function, e.g. `(name, age)`.
+        var serverFnCallArgs: SRef[Core.Ast.Node] = Core.Basic.newSObj[Core.Ast.List];
+        var serverFnCallArgsList: Core.Basic.DynContainerOf[serverFnCallArgs.obj, Core.Ast.Node];
+        
+        var i: Int;
+        for i = 0, i < argCount, ++i {
+            var argName: String = serverFnArgs.getElementKey(i);
+            var argType: ref[Core.Ast.Node](serverFnArgs.getElement(i));
+            addServerFunctionStatement(handlerFnBody, Spp.astMgr.buildAst(
+                (ast var argName: argType = __sfJson(key)),
+                AstTemplateMap()
+                    .set(String("argName"), Core.Ast.StringLiteral(argName))
+                    .set(String("argType"), Spp.astMgr.cloneAst(argType, argType).obj)
+                    .set(String("key"), Core.Ast.StringLiteral(argName))
+            ));
+            serverFnCallArgsList.addElement(Spp.astMgr.buildAst(
+                (ast argName), AstTemplateMap().set(String("argName"), Core.Ast.Identifier(argName))
+            ).obj);
+        }
+
+        // The user's function can read the request through the stored connection while it runs.
+        addServerFunctionStatement(handlerFnBody, Spp.astMgr.buildAst(
+            (ast WebPlatform.serverFunctionThreadData.value.connection = __sfConn), AstTemplateMap()
+        ));
+        var serverFnCall: SRef[Core.Ast.Node];
+        if argCount == 0 {
+            serverFnCall = Spp.astMgr.buildAst(
+                (ast renamedFn()), AstTemplateMap().set(String("renamedFn"), Core.Ast.Identifier(renamedServerFnName))
+            );
+        } else {
+            serverFnCall = Spp.astMgr.buildAst(
+                (ast renamedFn(serverFnCallArgs)),
+                AstTemplateMap()
+                    .set(String("renamedFn"), Core.Ast.Identifier(renamedServerFnName))
+                    .set(String("serverFnCallArgs"), serverFnCallArgs.obj)
+            );
+        }
+        addServerFunctionStatement(handlerFnBody, Spp.astMgr.buildAst(
+            (ast var __sfResult: possibleRetType = serverFnCall),
+            AstTemplateMap()
+                .set(String("possibleRetType"), Spp.astMgr.cloneAst(possibleRetType, possibleRetType).obj)
+                .set(String("serverFnCall"), serverFnCall.obj)
+        ));
+        addServerFunctionStatement(handlerFnBody, Spp.astMgr.buildAst(
+            (ast WebPlatform.serverFunctionThreadData.value.connection = 0), AstTemplateMap()
+        ));
+
+        addServerFunctionStatement(handlerFnBody, Spp.astMgr.buildAst(
+            (ast if __sfResult.error.isNull() WebPlatform.sendServerFunctionResult[resultType](
+                __sfConn, __sfResult.value
+            ) else WebPlatform.sendServerFunctionUserError(__sfConn, __sfResult.error.obj)),
+            AstTemplateMap().set(String("resultType"), Core.Ast.Passage(resultType))
+        ));
+
+        var handlerDef: SRef[Core.Ast.Node] = Spp.astMgr.buildAst(
+            (ast def name: handlerFn),
+            AstTemplateMap()
+                .set(String("name"), Core.Ast.StringLiteral(String("__sf_") + serverFnName))
+                .set(String("handlerFn"), handlerFn.obj)
+        );
+        // Tag the handler with its uri, so requestCallback can route requests to it.
+        handlerDef.obj.setMetadata(
+            "beServerFunctionHandler", Spp.astMgr.cloneAst(Core.Ast.StringLiteral(uri))
+        );
+        return handlerDef;
+    }
+
+    // Client Settings
+
+    class ServerFunctionSettings {
+        // Sent with every call as `Authorization: Bearer <authToken>`, unless it's empty.
+        var authToken: String;
+        // How long a call waits for an answer, in milliseconds.
+        var timeoutMs: Int = 10000;
+    }
+    var serverFunctionSettings: ServerFunctionSettings;
+
+    // The headers of a call, one per line, in the format sendRequest expects.
+    func getServerFunctionRequestHeaders (): String {
+        var result: String = String("Content-Type: application/json");
+        if serverFunctionSettings.authToken != "" {
+            result += String("\nAuthorization: Bearer ") + serverFunctionSettings.authToken;
+        }
+        return result;
+    }
+
+    // Runtime Helpers (client side)
+
+    // Resolves the client function's promise with the value returned by the server, or rejects it.
+    func settleServerFunctionPromise [T: type] (p: SRef[Promises.Promise[T]], response: ref[Json]) {
+        var data: ref[Json](response("eventData"));
+        var status: Int[64] = data("status");
+        var bodyStr: String = data("body");
+        if status == 200 {
+            var body: Json(bodyStr.buf);
+            var value: T = body("result");
+            p.resolve(value);
+        } else {
+            p.reject(getServerFunctionError(status, bodyStr));
+        }
+    }
+
+    func getServerFunctionError (status: Int[64], bodyStr: ref[String]): SRef[Error] {
+        if status == 0 return GenericError.new(String(Errors.SERVER_FUNCTION_NETWORK_ERROR), bodyStr);
+        var body: Json(bodyStr.buf);
+        var code: String = body("error")("code");
+        if code != "" {
+            var message: String = body("error")("message");
+            return GenericError.new(code, message);
+        }
+        return GenericError.new(
+            String(Errors.SERVER_FUNCTION_UNEXPECTED_RESPONSE), String.format("%i", status~cast[Int])
+        );
+    }
+
+    // Request Data (server side)
+
+    // The data of the server function call running on the current thread: for now only its connection.
+    class ServerFunctionThreadData {
+        var connection: ptr[Http.Connection] = 0;
+    }
+    var serverFunctionThreadData: Threading.ThreadLocal[ServerFunctionThreadData];
+
+    // Returns the token of the current server function call's `Authorization: Bearer <token>` header
+    func getRequestAuthToken (): String {
+        var conn: ptr[Http.Connection] = serverFunctionThreadData.value.connection;
+        if conn == 0 return String();
+        var auth: Array[String] = String(Http.getHeader(conn, "Authorization")).split(" ");
+        if auth.getLength() < 2 or auth(0) != "Bearer" return String();
+        return auth(1);
+    }
+
+    func getRequestCookie (name: CharsPtr): String {
+        var conn: ptr[Http.Connection] = serverFunctionThreadData.value.connection;
+        if conn == 0 return String();
+        var cookies: CharsPtr = Http.getHeader(conn, "Cookie");
+        if cookies == 0 return String();
+        var buffer: array[Char, 4096];
+        if Http.getCookie(cookies, name, buffer~ptr, buffer~size) < 0 return String();
+        return String(buffer~ptr);
+    }
+
+    // Runtime Helpers (server side)
+
+    func sendServerFunctionResult [T: type] (conn: ptr[Http.Connection], value: ref[T]) {
+        var sb: StringBuilder[JsonStringBuilderMixin](128, 128);
+        sb.append("{\"result\":");
+        sb.appendJsonValue(value);
+        sb.append("}");
+        Http.print(
+            conn,
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s",
+            sb.getLength()~cast[Int], sb~cast[String].buf
+        );
+    }
+
+    // Sends an error returned by the user's function, with its code and message.
+    func sendServerFunctionUserError (conn: ptr[Http.Connection], error: ref[Error]) {
+        sendServerFunctionError(conn, SERVER_FUNCTION_ERROR_STATUS, error.getCode(), error.getMessage());
+    }
+
+    func readServerFunctionBody (conn: ptr[Http.Connection], result: ref[String]): Bool {
+        var maxBodySize: Int[64] = getServerFunctionMaxBodySize();
+        var contentLength: Int[64] = Http.getRequestInfo(conn)~cnt.contentLength;
+        if contentLength > maxBodySize return false;
+        var buffer: array[Char, 4096];
+        while 1 {
+            var n: Int = Http.read(conn, buffer~ptr, buffer~size);
+            if n <= 0 break;
+            if result.getLength() + n > maxBodySize return false;
+            result.append(buffer~ptr, n);
+        }
+        return true;
+    }
+
+    func sendServerFunctionError (conn: ptr[Http.Connection], status: Int, code: CharsPtr, message: CharsPtr) {
+        var sb: StringBuilder[JsonStringBuilderMixin](128, 128);
+        sb.append("{\"error\":{\"code\":");
+        sb.appendJsonValue(code);
+        sb.append(",\"message\":");
+        sb.appendJsonValue(message);
+        sb.append("}}");
+        Http.print(
+            conn,
+            "HTTP/1.1 %d %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s",
+            status, Http.getHttpStatusText(conn, status), sb.getLength()~cast[Int], sb~cast[String].buf
+        );
+    }
+}
