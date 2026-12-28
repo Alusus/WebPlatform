@@ -27,21 +27,13 @@ import "Srl/refs";
 import "Srl/errors";
 import "compiler";
 import "Build";
+import "Apm";
 import "closure";
-<<<<<<< Updated upstream
 Apm.importPackage("Alusus/Sle@1.0", "Srl/enums.alusus");
 Apm.importPackage("Alusus/Http@1.0");
 Apm.importPackage("Alusus/Json@1.0");
 Apm.importPackage("Alusus/MarkdownTranslator@1.0");
 Apm.importPackage("Alusus/Promises@1.0");
-=======
-import "/home/hisham-mahgoub/Alusus_orgnization/comp_v1/Sle/Srl/enums.alusus";
-import "/home/hisham-mahgoub/Alusus_orgnization/comp_v1/Http/Http.alusus";
-import "/home/hisham-mahgoub/Alusus_orgnization/comp_v1/Json/Json.alusus";
-import "/home/hisham-mahgoub/Alusus_orgnization/comp_v1/MarkdownTranslator/MarkdownTranslator.alusus";
-import "/home/hisham-mahgoub/Alusus_orgnization/comp_v1/Promises/Promises.alusus";
-import "/home/hisham-mahgoub/Alusus_orgnization/comp_v1/Threading/Threading.alusus";
->>>>>>> Stashed changes
 
 import "WebPlatform/server";
 import "WebPlatform/browser_api";
