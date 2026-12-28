@@ -434,9 +434,10 @@ wasmApi.sendRequest = (method, uri, headers, body, timeoutInMs, cbId) => {
         headers: (toJsString(headers) || "").split('\n').reduce((result, header) => {
             header = header.trim();
             if (header == '') return result;
-            const pair = header.split(':');
-            if (pair.length != 2) return result;
-            return { ...result, [pair[0].trim()]: pair[1].trim() };
+            // Split at the first colon only, so values that contain colons (URLs, some tokens) are kept.
+            const colon = header.indexOf(':');
+            if (colon <= 0) return result;
+            return { ...result, [header.slice(0, colon).trim()]: header.slice(colon + 1).trim() };
         }, {}),
         body: toJsString(body),
         signal
