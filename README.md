@@ -19,6 +19,7 @@ Apm.importPackage("Alusus/WebPlatform@1.0");
 * [[Creating UI Endpoints]](Doc/ui_endpoints.en.md)
 * [[Creating BackEnd Endpoints]](Doc/be_endpoints.en.md)
 * [[Creating Asset Routes on the Server]](Doc/asset_routes.en.md)
+* [[Server Functions]](Doc/server_functions.en.md)
 * [[Widgets]](Doc/widgets.en.md)
 * [[Components]](Doc/components.en.md)
 * [[Styling]](Doc/styling.en.md)

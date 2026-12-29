@@ -28,6 +28,7 @@ Apm.importPackage("Alusus/WebPlatform@1.0");
 * [[إنشاء المنافذ المرئية]](Doc/ui_endpoints.ar.md)
 * [[إنشاء منافذ الخادم]](Doc/be_endpoints.ar.md)
 * [[إنشاء مسارات الموارد في الخادم]](Doc/asset_routes.ar.md)
+* [[دوال الخادم (Server Functions)]](Doc/server_functions.ar.md)
 * [[الـضبيطات (Widgets)]](Doc/widgets.ar.md)
 * [[المركبات (Components)]](Doc/components.ar.md)
 * [[الطرز (Styling)]](Doc/styling.ar.md)
