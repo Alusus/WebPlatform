@@ -78,7 +78,7 @@
             return;
         }
 
-        var uri: String = getServerFunctionUriPrefix() + getServerFunctionQualifiedName(node, serverFnName);
+        var uri: String = craftServerFunctionEndpointName(node, serverFnName);
 
         var clientDef: SRef[Core.Ast.Node] = generateClientFunction(
             serverFnName, uri, serverFnType, serverFnArgs, argCount, resultType
@@ -97,8 +97,9 @@
 
     // Code Generation
 
-    // Returns serverFnName prefixed with the names of the modules containing it, e.g. `Backend_addUser`.
-    func getServerFunctionQualifiedName (node: ref[Core.Ast.Node], serverFnName: String): String {
+    // Returns the URI of the server function: the prefix, then the function name prefixed with the names of the
+    // modules containing it, e.g. `/_sf/Backend_addUser`.
+    func craftServerFunctionEndpointName (node: ref[Core.Ast.Node], serverFnName: String): String {
         var result: String = serverFnName;
         var current: ref[Core.Ast.Node](node.owner);
         while current~ptr != 0 {
@@ -110,7 +111,7 @@
             }
             current~no_deref = current.owner;
         }
-        return result;
+        return getServerFunctionUriPrefix() + result;
     }
 
     // Returns the `T` of a `Possible[T]` return type, or null if the return type isn't a Possible. It checks the real
