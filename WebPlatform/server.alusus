@@ -36,11 +36,15 @@
         }
     }
 
-    // The route that the current request matched. It's attached to the connection as its user data.
+    // The route that the current request matched.
     class RouteMatch {
         def template: CharsPtr;
         // Start and end positions within the request's `localUri` for each param, in template order.
         def captures: Array[ArchInt];
+    }
+
+    class ConnectionData {
+        def routeMatch: RouteMatch;
         // Set for WebSocket connections only.
         def wsRoute: SRef[WsRoute];
     }
@@ -277,8 +281,8 @@
             validateRouteTemplate(endpointParams(1));
             Spp.astMgr.insertAst(
                 ast {
-                    if String.isEqual(method, "{{endpointMethod}}") && matchRoute("{{endpointUri}}", uri, routeMatch) {
-                        Http.setUserConnectionData(connection, routeMatch~ptr);
+                    if String.isEqual(method, "{{endpointMethod}}") && matchRoute("{{endpointUri}}", uri, connData.routeMatch) {
+                        Http.setUserConnectionData(connection, connData~ptr);
                         fullref(connection);
                         Http.setUserConnectionData(connection, 0);
                         return 1;
@@ -320,12 +324,12 @@
             validateRouteTemplate(wsRouteParam(0));
             Spp.astMgr.insertAst(
                 ast {
-                    if routeMatch.wsRoute.isNull() {
-                        if matchRoute("{{wsRouteUri}}", uri, routeMatch) {
+                    if connData.wsRoute.isNull() {
+                        if matchRoute("{{wsRouteUri}}", uri, connData.routeMatch) {
                             def ws: SRef[webSocketClass];
                             ws.construct();
                             // A compile error here means that the class's first field isn't an injected WsRoute.
-                            routeMatch.wsRoute = ws;
+                            connData.wsRoute = ws;
                         }
                     }
                 },
@@ -502,7 +506,7 @@
         // WebSocket requests are matched in wsConnectCallback.
         if isWebSocketUpgrade(connection) return 0;
 
-        def routeMatch: RouteMatch;
+        def connData: ConnectionData;
         preprocess {
             var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
             if modules.getLength() == 0 {
@@ -566,30 +570,30 @@
             return 1;
         }
 
-        def routeMatch: ref[RouteMatch](newObj[RouteMatch]);
+        def connData: ref[ConnectionData](newObj[ConnectionData]);
         var uri: CharsPtr = Http.getRequestInfo(connection)~cnt.localUri;
         preprocess {
             var modules: Array[ref[Core.Ast.Node]] = getAllModules(modulesRef~ast);
             def i: Int;
             for i = 0, i < modules.getLength(), ++i generateWsRouteChecks(modules(i));
         };
-        if routeMatch.wsRoute.isNull() {
+        if connData.wsRoute.isNull() {
             return404(connection, uri);
         } else {
-            Http.setUserConnectionData(connection, routeMatch~ptr);
-            routeMatch.wsRoute.connection = connection;
-            routeMatch.wsRoute.status = WsRouteStatus.CONNECTING;
-            // Once accepted, routeMatch is freed by wsCloseCallback.
-            if routeMatch.wsRoute.onConnect() == 0 return 0;
+            Http.setUserConnectionData(connection, connData~ptr);
+            connData.wsRoute.connection = connection;
+            connData.wsRoute.status = WsRouteStatus.CONNECTING;
+            // Once accepted, connData is freed by wsCloseCallback.
+            if connData.wsRoute.onConnect() == 0 return 0;
             Http.setUserConnectionData(connection, 0);
         }
         // CivetWeb doesn't call wsCloseCallback for rejected connections.
-        freeObj[routeMatch];
+        freeObj[connData];
         return 1;
     }
 
     func wsReadyCallback (connection: ptr[Http.Connection], userData: ptr[Void]): Void {
-        def ws: ref[WsRoute](getMatchedRoute(connection)~cnt.wsRoute.obj);
+        def ws: ref[WsRoute](getConnectionData(connection)~cnt.wsRoute.obj);
         ws.status = WsRouteStatus.OPENED;
         ws.onReady();
     }
@@ -597,15 +601,15 @@
     func wsDataCallback (
         connection: ptr[Http.Connection], bits: Int, data: CharsPtr, dataLen: ArchWord, userData: ptr[Void]
     ): Int {
-        return getMatchedRoute(connection)~cnt.wsRoute.onFrame(bits, data, dataLen);
+        return getConnectionData(connection)~cnt.wsRoute.onFrame(bits, data, dataLen);
     }
 
     func wsCloseCallback (connection: ptr[Http.Connection], userData: ptr[Void]): Void {
-        def routeMatch: ref[RouteMatch](getMatchedRoute(connection)~cnt);
-        routeMatch.wsRoute.status = WsRouteStatus.CLOSED;
-        routeMatch.wsRoute.onClose();
+        def connData: ref[ConnectionData](getConnectionData(connection)~cnt);
+        connData.wsRoute.status = WsRouteStatus.CLOSED;
+        connData.wsRoute.onClose();
         Http.setUserConnectionData(connection, 0);
-        freeObj[routeMatch];
+        freeObj[connData];
     }
 
     @expname[strcasecmp]
@@ -625,11 +629,18 @@
         Http.print(connection, content~ptr);
     }
 
+    // Returns the data attached to the connection, or 0 if there is none.
+    func getConnectionData (conn: ptr[Http.Connection]): ptr[ConnectionData] {
+        return Http.getUserConnectionData(conn)~cast[ptr[ConnectionData]];
+    }
+    
     // Route Templates
 
     // Returns the route that the current request matched, or 0 if there is none.
     func getMatchedRoute (conn: ptr[Http.Connection]): ptr[RouteMatch] {
-        return Http.getUserConnectionData(conn)~cast[ptr[RouteMatch]];
+        var connData: ptr[ConnectionData] = getConnectionData(conn);
+        if connData == 0 return 0;
+        return connData~cnt.routeMatch~ptr;
     }
 
     // Returns the route the current request matched, e.g. "/org/{id}/users", or 0 if there is none.

@@ -98,7 +98,6 @@ Returns `0` if the request didn't match any `beEndpoint` or `wsRoute`.
 class RouteMatch {
     def template: CharsPtr;
     def captures: Array[ArchInt];
-    def wsRoute: SRef[WsRoute];
 }
 ```
 
@@ -110,7 +109,6 @@ Takes the connection and returns a pointer to the request's `RouteMatch`, which 
 * **template**: the route the request matched, with or without params.
 * **captures**: the start and end position of each param's value in the request's URI
   (`Http.getRequestInfo(conn)~cnt.localUri`), in template order. Empty if the route has no params.
-* **wsRoute**: the connection's `WsRoute` object. Null for `beEndpoint` requests.
 
 Returns `0` if the request didn't match any `beEndpoint` or `wsRoute`. For `beEndpoint` requests, the
 pointer is only valid until the endpoint function returns.
@@ -125,4 +123,4 @@ Notes:
 * WebPlatform uses the connection's user data (`Http.setUserConnectionData`) to attach data. Don't overwrite it.
 * A param name can't be empty, can't contain `{`, and can't start with any of `/ ? # + . ; & * =` characters. A path segment can't hold more than one param (`/v/{t}-{v}` or
   `/v/{a}{b}`); put each param in its own segment, e.g. `/v/{t}/{v}`. A `}` without a matching `{` isn't allowed either. These are build errors.
-* WebSocket upgrade requests are only matched with `wsRoute` classes; they never reach a `beEndpoint`.
+* WebSocket upgrade requests are only matched with `wsRoute` routes; they never reach a `beEndpoint`.
