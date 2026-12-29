@@ -78,6 +78,29 @@
             return;
         }
 
+        // check that params and return types can be deserialized (which cover serialized possibly also)
+        var typesOk: Bool = true;
+        if not Json.checkDeserializable(resultType, possibleRetType) {
+            Console.print(
+                "WebPlatform: server function `%s` returns a type inside Promise that can't be converted to JSON.\n",
+                serverFnName.buf
+            );
+            typesOk = false;
+        }
+        var i: Int;
+        for i = 0, i < argCount, ++i {
+            var argTypeNode: ref[Core.Ast.Node](serverFnArgs.getElement(i));
+            var argType: ref[Spp.Ast.Type](Spp.astMgr.traceType(argTypeNode));
+            if argType~ptr == 0 or not Json.checkDeserializable(argType, argTypeNode) {
+                Console.print(
+                    "WebPlatform: param `%s` of server function `%s` has a type that can't be converted to JSON.\n",
+                    serverFnArgs.getElementKey(i).buf, serverFnName.buf
+                );
+                typesOk = false;
+            }
+        }
+        if not typesOk return;
+
         var uri: String = craftServerFunctionEndpointName(node, serverFnName);
 
         var clientDef: SRef[Core.Ast.Node] = generateClientFunction(
@@ -161,9 +184,12 @@
                 (ast __sfBody.append(keyPrefix)),
                 AstTemplateMap().set(String("keyPrefix"), Core.Ast.StringLiteral(keyPrefix))
             ));
+            var argType: ref[Core.Ast.Node](serverFnArgs.getElement(i));
             addServerFunctionStatement(clientFnBody, Spp.astMgr.buildAst(
-                (ast __sfBody.appendJsonValue(argName)),
-                AstTemplateMap().set(String("argName"), Core.Ast.Identifier(argName))
+                (ast __sfBody.append(Json.stringfy[argType](argName))),
+                AstTemplateMap()
+                    .set(String("argName"), Core.Ast.Identifier(argName))
+                    .set(String("argType"), Spp.astMgr.cloneAst(argType, argType).obj)
             ));
         }
         addServerFunctionStatement(clientFnBody, Spp.astMgr.buildAst((ast __sfBody.append("}")), AstTemplateMap()));
@@ -252,9 +278,15 @@
             var argName: String = serverFnArgs.getElementKey(i);
             var argType: ref[Core.Ast.Node](serverFnArgs.getElement(i));
             addServerFunctionStatement(handlerFnBody, Spp.astMgr.buildAst(
-                (ast var argName: argType = __sfJson(key)),
+                (ast var argName: argType),
                 AstTemplateMap()
                     .set(String("argName"), Core.Ast.StringLiteral(argName))
+                    .set(String("argType"), Spp.astMgr.cloneAst(argType, argType).obj)
+            ));
+            addServerFunctionStatement(handlerFnBody, Spp.astMgr.buildAst(
+                (ast Json.parse[argType](argName, __sfJson(key))),
+                AstTemplateMap()
+                    .set(String("argName"), Core.Ast.Identifier(argName))
                     .set(String("argType"), Spp.astMgr.cloneAst(argType, argType).obj)
                     .set(String("key"), Core.Ast.StringLiteral(argName))
             ));
@@ -338,7 +370,8 @@
         var bodyStr: String = data("body");
         if status == 200 {
             var body: Json(bodyStr.buf);
-            var value: T = body("result");
+            var value: T;
+            Json.parse[T](value, body("result"));
             p.resolve(value);
         } else {
             p.reject(getServerFunctionError(status, bodyStr));
@@ -390,7 +423,7 @@
     func sendServerFunctionResult [T: type] (conn: ptr[Http.Connection], value: ref[T]) {
         var sb: StringBuilder[JsonStringBuilderMixin](128, 128);
         sb.append("{\"result\":");
-        sb.appendJsonValue(value);
+        sb.append(Json.stringfy[T](value));
         sb.append("}");
         Http.print(
             conn,
