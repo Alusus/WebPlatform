@@ -1,0 +1,87 @@
+import "Apm";
+Apm.importPackage("Alusus/WebPlatform@0.11");
+use Srl;
+use WebPlatform;
+
+// A simple example of route templates: endpoint uris with `{name}` params.
+//
+// Run it, then try:
+//   curl http://localhost:8030/users/5
+//   curl http://localhost:8030/users/me
+//   curl http://localhost:8030/orgs/acme/teams/blue
+//   curl http://localhost:8030/files/report.json
+//
+// And the WebSocket, from the browser's console:
+//   ws = new WebSocket("ws://localhost:8030/rooms/blue");
+//   ws.onmessage = (e) => console.log(e.data);
+//   ws.send("hello");
+
+module Backend {
+    // Sends a plain text response.
+    func reply (conn: ptr[Http.Connection], text: String) {
+        Http.print(conn, "HTTP/1.1 200 OK\r\n");
+        Http.print(conn, "Content-Type: text/plain; charset=utf-8\r\n");
+        Http.print(conn, "Content-Length: %d\r\n\r\n", text.getLength());
+        Http.print(conn, "%s", text.buf);
+    }
+
+    // A plain uri declared before the template below, which would also match it. Endpoints are checked
+    // in declaration order, so /users/me comes here and not to getUser.
+    @beEndpoint["GET", "/users/me"]
+    func getCurrentUser (conn: ptr[Http.Connection]) {
+        reply(conn, String("the current user\n"));
+    }
+
+    // One param: /users/5 gives id = "5".
+    @beEndpoint["GET", "/users/{id}"]
+    func getUser (conn: ptr[Http.Connection]) {
+        var params: Map[String, String] = getRouteParams(conn);
+        reply(conn, String("user id: ") + params(String("id")) + "\n");
+    }
+
+    // Several params: /orgs/acme/teams/blue gives org = "acme" and team = "blue". Here we go over all of
+    // them instead of reading them by name.
+    @beEndpoint["GET", "/orgs/{org}/teams/{team}"]
+    func getTeam (conn: ptr[Http.Connection]) {
+        var params: Map[String, String] = getRouteParams(conn);
+        var text: String = String("matched ") + getRouteTemplate(conn) + "\n";
+        var i: Int;
+        for i = 0, i < params.getLength(), ++i {
+            text += String("  ") + params.keyAt(i) + " = " + params.valAt(i) + "\n";
+        }
+        reply(conn, text);
+    }
+
+    // Fixed text around a param: /files/report.json gives name = "report".
+    @beEndpoint["GET", "/files/{name}.json"]
+    func getFile (conn: ptr[Http.Connection]) {
+        var params: Map[String, String] = getRouteParams(conn);
+        reply(conn, String("file name: ") + params(String("name")) + "\n");
+    }
+
+    // A WebSocket with a param: ws://localhost:8030/rooms/blue gives room = "blue". The params stay
+    // available in every handler, for the whole life of the connection.
+    @wsRoute["/rooms/{room}"]
+    class RoomSocket {
+        @injection var wsRoute: WsRoute;
+
+        handler (this: WsRoute).onReady() : Void set_ptr {
+            var params: Map[String, String] = getRouteParams(this.connection);
+            this.sendText((String("welcome to room ") + params(String("room"))).buf);
+        }
+
+        handler (this: WsRoute).onData(data: ref[Array[Char]], isBinary: Bool) : Void set_ptr {
+            if isBinary return;
+            var params: Map[String, String] = getRouteParams(this.connection);
+            var message: String = String(data.buf~ptr~cast[CharsPtr], data.getLength());
+            this.sendText((String("[") + params(String("room")) + "] " + message).buf);
+        }
+
+        handler (this: WsRoute).onClose() set_ptr {
+            Console.print(String("Connection Closed!").buf);
+        } 
+    }
+}
+
+Console.print("Starting route templates example on port 8030...\n");
+buildAndRunServer[Backend](Array[CharsPtr]({ "listening_ports", "8030" }));
